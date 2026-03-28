@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사이트 소개 — CW331 부산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d0d0f;--surface:#16161a;--surface2:#1e1e24;--border:#2a2a35;--accent:#e8ff47;--accent2:#ff6b9d;--text:#e8e8f0;--text-muted:#7a7a90;--green:#34d399;--radius:10px;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+  header{border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;background:rgba(13,13,15,0.92);backdrop-filter:blur(12px);z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent);text-decoration:none;}
+  .logo span{color:var(--text-muted);font-size:13px;font-family:'Noto Sans KR',sans-serif;font-weight:300;letter-spacing:0;margin-left:8px;}
+  nav{display:flex;gap:4px;align-items:center;}
+  nav a{color:var(--text-muted);text-decoration:none;font-size:13px;padding:6px 12px;border-radius:6px;transition:all 0.15s;}
+  nav a:hover{background:var(--surface2);color:var(--text);}
+  nav a.active{background:var(--surface2);color:var(--accent);}
+  main{flex:1;}
+
+  .container{max-width:860px;margin:0 auto;padding:48px 24px 60px;}
+  .page-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .page-title{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px;margin-bottom:6px;}
+  .page-title em{color:var(--accent);font-style:normal;}
+  .page-sub{color:var(--text-muted);font-size:14px;margin-bottom:48px;line-height:1.7;}
+
+  /* 섹션 */
+  .section{margin-bottom:48px;}
+  .section-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+
+  /* 소개 카드 */
+  .intro-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;position:relative;overflow:hidden;margin-bottom:16px;}
+  .intro-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+  .intro-card p{font-size:14px;line-height:1.9;color:var(--text-muted);margin-bottom:12px;}
+  .intro-card p:last-child{margin-bottom:0;}
+  .intro-card strong{color:var(--text);}
+
+  /* 공지 */
+  .notice-box{background:rgba(232,255,71,0.04);border:1px solid rgba(232,255,71,0.15);border-radius:var(--radius);padding:16px 20px;font-size:13px;line-height:1.8;color:var(--text-muted);margin-bottom:16px;}
+  .notice-box strong{color:var(--accent);}
+
+  /* 사이트맵 */
+  .sitemap-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:600px){.sitemap-grid{grid-template-columns:1fr;}}
+  .sitemap-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .sitemap-group-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .sitemap-item{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;transition:background 0.1s;}
+  .sitemap-item:last-child{border-bottom:none;}
+  .sitemap-item:hover{background:var(--surface2);}
+  .sitemap-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+  .sitemap-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+  .sitemap-desc{font-size:11px;color:var(--text-muted);line-height:1.4;}
+
+  /* 데이터 구조 */
+  .data-table{width:100%;border-collapse:collapse;}
+  .data-table th{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .data-table td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);}
+  .data-table tr:last-child td{border-bottom:none;}
+  .data-table tbody tr:hover td{background:var(--surface2);}
+  .data-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .field-tag{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface2);border:1px solid var(--border);padding:2px 7px;border-radius:4px;color:var(--accent);}
+  .field-type{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);}
+
+  /* 면책 */
+  .disclaimer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;font-size:13px;color:var(--text-muted);line-height:1.8;}
+  .disclaimer a{color:var(--accent);text-decoration:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+  <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<main>
+<div class="container">
+  <p class="page-label">About This Site</p>
+  <h1 class="page-title">사이트 <em>소개</em></h1>
+  <p class="page-sub">이 사이트에 대한 소개와 사이트맵, 데이터 구조를 안내합니다.</p>
+
+  <!-- 소개 -->
+  <div class="section">
+    <div class="section-title">사이트 목적</div>
+    <div class="intro-card">
+      <p>
+        <strong>코믹월드 331회 부산</strong> 행사에 참여하는 서클들의 인포 이미지, 판매 굿즈 목록, 참여자 SNS 정보를 한 곳에 모아두기 위해 만들어진 <strong>팬메이드 비공식 사이트</strong>입니다.
+      </p>
+      <p>
+        공식 배치도 공지를 기반으로 데이터를 구성하며, 각 서클이 공개한 인포 이미지와 굿즈 정보를 수집해 등록합니다. 사이트에 등록된 모든 정보는 각 서클의 공개 게시물에서 수집된 것입니다.
+      </p>
+      <p>
+        이 사이트는 코믹월드 공식 사이트와 무관하며, 비영리 목적으로 운영됩니다. 잘못된 정보가 있거나 삭제를 원하시는 경우 연락 주시기 바랍니다.
+      </p>
+    </div>
+    <div class="notice-box">
+      <strong>📌 현재 상태</strong><br>
+      코믹월드 331회 부산 행사 데이터를 수집 중입니다. 인포 이미지와 굿즈 정보는 지속적으로 업데이트됩니다. 행사 당일까지 배치가 변경될 수 있으므로 공식 공지를 함께 확인하시기 바랍니다.
+    </div>
+  </div>
+
+  <!-- 사이트맵 -->
+  <div class="section">
+    <div class="section-title">사이트맵</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-group">
+        <div class="sitemap-group-title">공개 페이지</div>
+        <a class="sitemap-item" href="index.html">
+          <span class="sitemap-icon">🏠</span>
+          <div><div class="sitemap-name">홈</div><div class="sitemap-desc">사이트 대문, 현황 통계, 빠른 이동</div></div>
+        </a>
+        <a class="sitemap-item" href="events.html">
+          <span class="sitemap-icon">📅</span>
+          <div><div class="sitemap-name">행사 목록</div><div class="sitemap-desc">등록된 행사 목록, 과거 기록</div></div>
+        </a>
+        <a class="sitemap-item" href="booths.html">
+          <span class="sitemap-icon">🎪</span>
+          <div><div class="sitemap-name">부스 목록</div><div class="sitemap-desc">검색, 스펙·날짜 필터링</div></div>
+        </a>
+        <a class="sitemap-item" href="booth.html">
+          <span class="sitemap-icon">📋</span>
+          <div><div class="sitemap-name">부스 상세</div><div class="sitemap-desc">인포, 굿즈, 링크, 참여자 정보</div></div>
+        </a>
+        <a class="sitemap-item" href="map.html">
+          <span class="sitemap-icon">🗺</span>
+          <div><div class="sitemap-name">배치도</div><div class="sitemap-desc">Canvas 배치도, 클릭·확대·필터</div></div>
+        </a>
+        <a class="sitemap-item" href="artists.html">
+          <span class="sitemap-icon">🎨</span>
+          <div><div class="sitemap-name">참여자</div><div class="sitemap-desc">작가 목록, SNS 링크, 행사 이력</div></div>
+        </a>
+        <a class="sitemap-item" href="about.html">
+          <span class="sitemap-icon">ℹ️</span>
+          <div><div class="sitemap-name">사이트 소개</div><div class="sitemap-desc">현재 이 페이지</div></div>
+        </a>
+      </div>
+      <div class="sitemap-group">
+        <div class="sitemap-group-title">관리자 도구</div>
+        <a class="sitemap-item" href="admin.html">
+          <span class="sitemap-icon">✏️</span>
+          <div><div class="sitemap-name">편집 패널</div><div class="sitemap-desc">부스별 인포·굿즈·링크·태그 편집</div></div>
+        </a>
+        <a class="sitemap-item" href="data-viewer.html">
+          <span class="sitemap-icon">📊</span>
+          <div><div class="sitemap-name">데이터 열람</div><div class="sitemap-desc">참여자·작품 태그 목록 열람, 동기화</div></div>
+        </a>
+        <a class="sitemap-item" href="converter.html">
+          <span class="sitemap-icon">🔄</span>
+          <div><div class="sitemap-name">변환기</div><div class="sitemap-desc">TSV/CSV → JSON 변환</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데이터 구조 -->
+  <div class="section">
+    <div class="section-title">데이터 파일 구조</div>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>파일</th><th>내용</th><th>주요 필드</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="field-tag">booths.json</span></td>
+            <td>부스 정보</td>
+            <td class="field-type">id, name, numbers, spec, days, tags, infoImages, goods, links, artists</td>
+          </tr>
+          <tr>
+            <td><span class="field-tag">artists.json</span></td>
+            <td>참여자 정보</td>
+            <td class="field-type">id, nickname, bio, tags, links{twitter,pixiv…}, events</td>
+          </tr>
+          <tr>
+            <td><span class="field-tag">works.json</span></td>
+            <td>작품 태그 목록</td>
+            <td class="field-type">id, name, aliases, category</td>
+          </tr>
+          <tr>
+            <td><span class="field-tag">events.json</span></td>
+            <td>행사 목록</td>
+            <td class="field-type">id, name, type, episode, city, venue, dates, active</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 면책 -->
+  <div class="section">
+    <div class="section-title">면책 및 저작권</div>
+    <div class="disclaimer">
+      이 사이트는 <strong>비공식 팬메이드 사이트</strong>로, 코믹월드 주식회사 및 각 서클과 공식적인 제휴 관계가 없습니다.<br>
+      등록된 인포 이미지 및 굿즈 정보의 저작권은 각 서클에 있습니다.<br>
+      정보 삭제 요청 및 오류 제보는 사이트 운영자에게 연락해 주세요.<br>
+      사이트 소스코드는 개인 학습 목적으로 공개될 수 있습니다.
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="nav.js"></script>
+</body>
+</html>

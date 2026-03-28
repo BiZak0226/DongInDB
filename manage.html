@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터 관리 — CW331 부산</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px 60px; }
+  .page-hero { margin-bottom: 36px; }
+  .page-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 2px; }
+  .page-title em { color: var(--accent); font-style: normal; }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  .tab-btn { padding: 10px 20px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 12px; color: var(--text-muted); }
+
+  /* FILE VIEWER */
+  .file-viewer { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+  .file-viewer-header { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .file-name { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); }
+  .file-viewer pre { padding: 16px 18px; font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.7; overflow: auto; max-height: 300px; color: var(--text); white-space: pre-wrap; word-break: break-all; }
+
+  /* SYNC PANEL */
+  .sync-status { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .sync-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; text-align: center; }
+  .sync-stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; margin-bottom: 2px; }
+  .sync-stat-label { font-size: 11px; color: var(--text-muted); }
+  .num-total   { color: var(--text); }
+  .num-missing { color: var(--accent); }
+  .num-exist   { color: var(--green); }
+
+  /* SYNC TABLE */
+  .sync-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .sync-row { display: grid; grid-template-columns: 160px 1fr 100px 140px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 13px; gap: 12px; }
+  .sync-row:last-child { border-bottom: none; }
+  .sync-row-head { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); padding: 10px 16px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 160px 1fr 100px 140px; gap: 12px; }
+  .sync-id { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .sync-booths { font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 4px; }
+  .sync-badge { font-size: 10px; padding: 1px 6px; border-radius: 3px; background: var(--surface2); border: 1px solid var(--border); }
+  .status-new  { color: var(--accent); font-size: 11px; font-weight: 600; }
+  .status-exist{ color: var(--green);  font-size: 11px; }
+  .action-select { font-size: 11px; padding: 5px 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font-family: 'Noto Sans KR', sans-serif; }
+
+  /* WORKS TABLE */
+  .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .work-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .work-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .work-aliases { font-size: 11px; color: var(--text-muted); }
+  .work-category { font-size: 10px; padding: 2px 7px; border-radius: 4px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+  .cat-game     { border-color: rgba(52,211,153,0.3); color: var(--green); }
+  .cat-anime    { border-color: rgba(232,255,71,0.3); color: var(--accent); }
+  .cat-manga    { border-color: rgba(96,165,250,0.3); color: var(--blue); }
+  .cat-vtuber   { border-color: rgba(255,107,157,0.3); color: var(--accent2); }
+  .cat-vocaloid { border-color: rgba(167,139,250,0.3); color: #a78bfa; }
+  .cat-original { border-color: rgba(100,116,139,0.3); color: #94a3b8; }
+
+  /* ADD WORK FORM */
+  .add-work-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr 120px auto; gap: 10px; align-items: end; }
+  .form-field label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 5px; }
+
+  /* LOG */
+  .log-area { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.8; max-height: 200px; overflow-y: auto; color: var(--text-muted); }
+  .log-ok   { color: var(--green); }
+  .log-warn { color: var(--accent); }
+  .log-err  { color: var(--red); }
+
+  /* API MODE BANNER */
+  .api-banner { padding: 10px 16px; border-radius: var(--radius); margin-bottom: 24px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .api-on  { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--green); }
+  .api-off { background: rgba(232,255,71,0.08); border: 1px solid rgba(232,255,71,0.2); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+  <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="container">
+  <div class="page-hero">
+    <p class="page-label">Data Management</p>
+    <h1 class="page-title">데이터 <em>관리</em></h1>
+  </div>
+
+  <div id="apiBanner" class="api-banner api-off">
+    ⏳ 서버 연결 확인 중…
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="stat-num" id="s-booths">—</div><div class="stat-label">전체 부스</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-artists">—</div><div class="stat-label">참여자</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-works">—</div><div class="stat-label">작품 태그</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-with-info">—</div><div class="stat-label">인포 등록됨</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-with-goods">—</div><div class="stat-label">굿즈 등록됨</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-with-links">—</div><div class="stat-label">링크 등록됨</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="sync">🔄 작가 동기화</button>
+    <button class="tab-btn" data-tab="works">🏷 작품 태그 관리</button>
+    <button class="tab-btn" data-tab="files">📄 파일 열람</button>
+  </div>
+
+  <!-- ── 작가 동기화 탭 ── -->
+  <div class="tab-pane active" id="tab-sync">
+    <div style="margin-bottom:20px">
+      <p style="font-size:14px;color:var(--text-muted);line-height:1.8;margin-bottom:16px">
+        <code style="font-family:'DM Mono',monospace;background:var(--surface);padding:2px 6px;border-radius:3px;font-size:12px">booths.json</code>의 <code style="font-family:'DM Mono',monospace;background:var(--surface);padding:2px 6px;border-radius:3px;font-size:12px">artists</code> 항목을 스캔하여
+        <code style="font-family:'DM Mono',monospace;background:var(--surface);padding:2px 6px;border-radius:3px;font-size:12px">artists.json</code>과 비교합니다.<br>
+        신규 항목은 추가, 기존 항목은 우선순위를 선택하여 동기화합니다.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="runSyncPreview()">🔍 비교 분석 실행</button>
+        <button class="btn btn-secondary" id="applyAllBtn" onclick="applySyncAll()" disabled>✅ 선택한 작업 모두 적용</button>
+      </div>
+    </div>
+
+    <div class="sync-status">
+      <div class="sync-stat"><div class="sync-stat-num num-total" id="sync-total">—</div><div class="sync-stat-label">부스 참조 작가 수</div></div>
+      <div class="sync-stat"><div class="sync-stat-num num-missing" id="sync-missing">—</div><div class="sync-stat-label">artists.json에 없음 (신규)</div></div>
+      <div class="sync-stat"><div class="sync-stat-num num-exist" id="sync-exist">—</div><div class="sync-stat-label">이미 등록됨</div></div>
+    </div>
+
+    <div id="syncResult" style="display:none">
+      <div class="sync-table-wrap">
+        <div class="sync-row-head">
+          <span>ID</span><span>참여 부스</span><span>상태</span><span>처리 방법</span>
+        </div>
+        <div id="syncRows"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="setAllActions('add')">신규 전체 → 추가</button>
+        <button class="btn btn-secondary btn-sm" onclick="setAllActions('skip')">기존 전체 → 유지</button>
+        <button class="btn btn-secondary btn-sm" onclick="setAllActions('overwrite')">기존 전체 → 덮어쓰기</button>
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div class="section-title">실행 로그</div>
+      <div class="log-area" id="syncLog"><span class="muted">— 비교 분석을 실행하면 여기에 결과가 표시됩니다 —</span></div>
+    </div>
+  </div>
+
+  <!-- ── 작품 태그 탭 ── -->
+  <div class="tab-pane" id="tab-works">
+    <div class="add-work-form" id="addWorkForm">
+      <div class="form-field">
+        <label>작품명 *</label>
+        <input type="text" id="w-name" placeholder="블루 아카이브">
+      </div>
+      <div class="form-field">
+        <label>별칭 (쉼표 구분)</label>
+        <input type="text" id="w-aliases" placeholder="블아, BA">
+      </div>
+      <div class="form-field">
+        <label>카테고리</label>
+        <select id="w-category">
+          <option value="game">게임</option>
+          <option value="anime">애니메이션</option>
+          <option value="manga">만화/웹툰</option>
+          <option value="vtuber">버추얼 유튜버</option>
+          <option value="vocaloid">보컬로이드</option>
+          <option value="original">오리지널</option>
+          <option value="other">기타</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>ID (영문)</label>
+        <input type="text" id="w-id" placeholder="blue_archive">
+      </div>
+      <button class="btn btn-primary" onclick="addWork()" style="align-self:end;white-space:nowrap">+ 추가</button>
+    </div>
+
+    <div class="works-grid" id="worksGrid">
+      <div style="color:var(--text-muted);font-size:13px">로딩 중…</div>
+    </div>
+  </div>
+
+  <!-- ── 파일 열람 탭 ── -->
+  <div class="tab-pane" id="tab-files">
+    <div id="fileViewers"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let API_MODE = false;
+let syncItems = [];
+
+const FILES = [
+  { name: 'data/booths.json',  url: '/api/booths',  label: 'booths.json' },
+  { name: 'data/artists.json', url: '/api/artists', label: 'artists.json' },
+  { name: 'data/works.json',   url: '/api/works',   label: 'works.json' },
+  { name: 'data/events.json',  url: '/api/events',  label: 'events.json' },
+];
+
+const CAT_LABELS = { game:'게임', anime:'애니', manga:'만화/웹툰', vtuber:'VTuber', vocaloid:'보컬로이드', original:'오리지널', other:'기타' };
+
+// ── INIT ──────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch('/api/health', { signal: AbortSignal.timeout(800) });
+    API_MODE = r.ok;
+  } catch(e) {}
+
+  const banner = document.getElementById('apiBanner');
+  if (API_MODE) {
+    banner.className = 'api-banner api-on';
+    banner.textContent = '● API 모드 — 변경사항이 즉시 저장됩니다';
+  } else {
+    banner.className = 'api-banner api-off';
+    banner.textContent = '⚠ 정적 모드 — 동기화 기능은 Express 서버 실행 시 사용 가능합니다 (npm start)';
+  }
+
+  await loadStats();
+  await loadWorks();
+  await loadFileViewers();
+}
+
+// ── STATS ─────────────────────────────────────────────────
+async function loadStats() {
+  const [booths, artists, works] = await Promise.all([
+    fetch(API_MODE ? '/api/booths' : 'data/booths.json').then(r=>r.json()).catch(()=>[]),
+    fetch(API_MODE ? '/api/artists': 'data/artists.json').then(r=>r.json()).catch(()=>[]),
+    fetch(API_MODE ? '/api/works'  : 'data/works.json').then(r=>r.json()).catch(()=>[]),
+  ]);
+  document.getElementById('s-booths').textContent  = booths.length;
+  document.getElementById('s-artists').textContent = artists.length;
+  document.getElementById('s-works').textContent   = works.length;
+  document.getElementById('s-with-info').textContent  = booths.filter(b=>b.infoImages?.length||b.infoImage).length;
+  document.getElementById('s-with-goods').textContent = booths.filter(b=>b.goods?.length).length;
+  document.getElementById('s-with-links').textContent = booths.filter(b=>b.links?.length).length;
+}
+
+// ── SYNC ──────────────────────────────────────────────────
+async function runSyncPreview() {
+  if (!API_MODE) {
+    addLog('warn', '⚠ API 모드에서만 동기화가 가능합니다. npm start로 서버를 실행하세요.');
+    return;
+  }
+  addLog('ok', '비교 분석 시작…');
+  const res = await fetch('/api/sync/artists/preview', { method: 'POST' });
+  const data = await res.json();
+  syncItems = data.items;
+
+  document.getElementById('sync-total').textContent   = data.total;
+  document.getElementById('sync-missing').textContent = data.missing;
+  document.getElementById('sync-exist').textContent   = data.existing;
+
+  document.getElementById('syncResult').style.display = 'block';
+  document.getElementById('applyAllBtn').disabled = false;
+
+  const rows = document.getElementById('syncRows');
+  rows.innerHTML = data.items.map(item => `
+    <div class="sync-row">
+      <span class="sync-id">${item.id}</span>
+      <div class="sync-booths">
+        ${item.booths.map(b=>`<span class="sync-badge">${b.name}</span>`).join('')}
+      </div>
+      <span class="${item.inArtists ? 'status-exist' : 'status-new'}">
+        ${item.inArtists ? '✓ 등록됨' : '+ 신규'}
+      </span>
+      <select class="action-select" id="action-${item.id}">
+        ${item.inArtists
+          ? `<option value="skip" selected>유지 (변경 없음)</option>
+             <option value="overwrite">artists.json 덮어쓰기</option>`
+          : `<option value="add" selected>artists.json에 추가</option>
+             <option value="skip">건너뜀</option>`
+        }
+      </select>
+    </div>
+  `).join('');
+
+  addLog('ok', `분석 완료 — 전체 ${data.total}명, 신규 ${data.missing}명, 기존 ${data.existing}명`);
+}
+
+function setAllActions(action) {
+  syncItems.forEach(item => {
+    const sel = document.getElementById(`action-${item.id}`);
+    if (sel && [...sel.options].some(o => o.value === action)) sel.value = action;
+  });
+}
+
+async function applySyncAll() {
+  const actions = syncItems.map(item => ({
+    id: item.id,
+    action: document.getElementById(`action-${item.id}`)?.value || 'skip',
+    data: item.artistData
+  }));
+  const res = await fetch('/api/sync/artists/apply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ actions })
+  });
+  const result = await res.json();
+  addLog('ok', `동기화 완료 — 추가 ${result.added}명 / 업데이트 ${result.updated}명 / 건너뜀 ${result.skipped}명`);
+  showToast(`동기화 완료! 추가 ${result.added} · 업데이트 ${result.updated}`);
+  loadStats();
+}
+
+function addLog(type, msg) {
+  const el = document.getElementById('syncLog');
+  if (el.querySelector('.muted')) el.innerHTML = '';
+  const line = document.createElement('div');
+  line.className = `log-${type}`;
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── WORKS ─────────────────────────────────────────────────
+async function loadWorks() {
+  const works = await fetch(API_MODE ? '/api/works' : 'data/works.json').then(r=>r.json()).catch(()=>[]);
+  renderWorks(works);
+}
+
+function renderWorks(works) {
+  const grid = document.getElementById('worksGrid');
+  if (!works.length) { grid.innerHTML = '<div style="color:var(--text-muted)">등록된 작품이 없어요</div>'; return; }
+  grid.innerHTML = works.map(w => `
+    <div class="work-card">
+      <div style="flex:1;min-width:0">
+        <div class="work-name">${w.name}</div>
+        <div class="work-aliases">${(w.aliases||[]).join(', ') || '—'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+        <span class="work-category cat-${w.category}">${CAT_LABELS[w.category]||w.category}</span>
+        ${API_MODE ? `<button class="btn btn-danger btn-xs" onclick="deleteWork('${w.id}')">삭제</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addWork() {
+  const name    = document.getElementById('w-name').value.trim();
+  const aliases = document.getElementById('w-aliases').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const category= document.getElementById('w-category').value;
+  let   id      = document.getElementById('w-id').value.trim();
+
+  if (!name) { showToast('작품명을 입력해주세요', 'error'); return; }
+  if (!id) id = name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+
+  if (API_MODE) {
+    const res = await fetch('/api/works', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, name, aliases, category })
+    });
+    if (!res.ok) { const e = await res.json(); showToast(e.error, 'error'); return; }
+  }
+
+  // 폼 초기화
+  ['w-name','w-aliases','w-id'].forEach(i => document.getElementById(i).value = '');
+  await loadWorks();
+  showToast(`"${name}" 추가됨!`);
+}
+
+async function deleteWork(id) {
+  if (!confirm(`"${id}" 작품을 삭제할까요?`)) return;
+  await fetch(`/api/works/${id}`, { method: 'DELETE' });
+  await loadWorks();
+  showToast('삭제됐어요');
+}
+
+// ── FILE VIEWERS ──────────────────────────────────────────
+async function loadFileViewers() {
+  const container = document.getElementById('fileViewers');
+  container.innerHTML = '';
+  for (const file of FILES) {
+    const data = await fetch(API_MODE ? file.url : file.name).then(r=>r.json()).catch(()=>null);
+    const div = document.createElement('div');
+    div.className = 'file-viewer';
+    div.innerHTML = `
+      <div class="file-viewer-header">
+        <span class="file-name">${file.label}</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:12px;color:var(--text-muted)">${Array.isArray(data) ? data.length+'개 항목' : '—'}</span>
+          <button class="btn btn-secondary btn-sm" onclick="copyFileContent('${file.label}')">복사</button>
+          ${API_MODE ? `<button class="btn btn-secondary btn-sm" onclick="downloadFile('${file.label}','${file.url}')">↓ 저장</button>` : ''}
+        </div>
+      </div>
+      <pre id="fv-${file.label}">${data ? JSON.stringify(data, null, 2) : '⚠ 로드 실패'}</pre>
+    `;
+    container.appendChild(div);
+  }
+}
+
+function copyFileContent(label) {
+  const text = document.getElementById(`fv-${label}`)?.textContent;
+  if (text) navigator.clipboard.writeText(text).then(() => showToast('복사됐어요!'));
+}
+
+async function downloadFile(label, url) {
+  const data = await fetch(url).then(r=>r.json());
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = label; a.click();
+}
+
+// ── TABS ──────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+  };
+});
+
+// ── TOAST ─────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast${type==='error'?' error':''}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+</script>
+</body>
+</html>

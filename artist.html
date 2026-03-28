@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>참여자 — CW331 부산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f; --surface: #16161a; --surface2: #1e1e24;
+    --border: #2a2a35; --accent: #e8ff47; --accent2: #ff6b9d;
+    --text: #e8e8f0; --text-muted: #7a7a90; --radius: 10px;
+  }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh; }
+  header { border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;background:rgba(13,13,15,0.92);backdrop-filter:blur(12px);z-index:100; }
+  .logo { font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent);text-decoration:none; }
+  .logo span { color:var(--text-muted);font-size:13px;font-family:'Noto Sans KR',sans-serif;font-weight:300;letter-spacing:0;margin-left:8px; }
+  nav { display:flex;gap:4px; }
+  nav a { color:var(--text-muted);text-decoration:none;font-size:13px;padding:6px 14px;border-radius:6px;transition:all 0.15s; }
+  nav a:hover { background:var(--surface2);color:var(--text); }
+  .container { max-width:800px;margin:0 auto;padding:0 24px 60px; }
+  .back-btn { display:inline-flex;align-items:center;gap:8px;color:var(--text-muted);text-decoration:none;font-size:13px;padding:8px 0;transition:color 0.15s;margin:24px 0 0; }
+  .back-btn:hover { color:var(--accent); }
+
+  /* ARTIST HERO */
+  .artist-hero {
+    margin:24px 0 32px;padding:32px;
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    position:relative;overflow:hidden;
+  }
+  .artist-hero::before { content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent)); }
+  .hero-top { display:flex;align-items:center;gap:20px;margin-bottom:20px; }
+  .avatar-big { width:72px;height:72px;background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;border:2px solid var(--border);flex-shrink:0; }
+  .nickname { font-size:28px;font-weight:700;margin-bottom:4px; }
+  .handle { font-family:'DM Mono',monospace;font-size:13px;color:var(--text-muted); }
+  .bio { font-size:14px;color:var(--text-muted);line-height:1.8;margin-bottom:20px; }
+  .genre-tags { display:flex;gap:6px;flex-wrap:wrap; }
+  .genre-tag { font-size:11px;font-weight:500;padding:4px 10px;border-radius:5px; }
+  .g-BL { background:rgba(124,58,237,0.2);color:#a78bfa; }
+  .g-GL { background:rgba(219,39,119,0.2);color:#f472b6; }
+  .g-오리지널 { background:rgba(8,145,178,0.2);color:#38bdf8; }
+  .g-팬아트 { background:rgba(217,119,6,0.2);color:#fbbf24; }
+  .g-판타지 { background:rgba(5,150,105,0.2);color:#34d399; }
+  .g-현대물 { background:rgba(220,38,38,0.2);color:#f87171; }
+  .g-일반 { background:rgba(100,116,139,0.2);color:#94a3b8; }
+
+  /* SECTIONS */
+  .section { margin-bottom:28px; }
+  .section-title { font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border); }
+
+  /* LINKS */
+  .links-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px; }
+  .link-btn {
+    display:flex;align-items:center;gap:10px;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 16px;text-decoration:none;color:var(--text);
+    transition:all 0.15s;font-size:14px;
+  }
+  .link-btn:hover { border-color:var(--accent);background:var(--surface2); }
+  .link-icon { font-size:18px; }
+  .link-label { font-size:13px;font-weight:500; }
+  .link-domain { font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);margin-top:1px; }
+
+  /* EVENTS */
+  .event-list { display:flex;flex-direction:column;gap:10px; }
+  .event-item {
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+    text-decoration:none;color:inherit;transition:all 0.15s;
+  }
+  .event-item:hover { border-color:var(--accent);background:var(--surface2); }
+  .event-name { font-size:14px;font-weight:500; }
+  .event-booth { font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);margin-top:3px; }
+  .event-days { display:flex;gap:5px; }
+  .day-badge { font-size:10px;padding:3px 9px;border-radius:4px;font-weight:500; }
+  .day1 { background:rgba(232,255,71,0.15);color:var(--accent); }
+  .day2 { background:rgba(255,107,157,0.15);color:var(--accent2); }
+
+  footer { border-top:1px solid var(--border);padding:20px 24px;text-align:center;font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+    <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="container">
+  <a class="back-btn" href="artists.html">← 참여자 목록</a>
+  <div id="content"></div>
+</div>
+
+
+
+<script>
+const linkMeta = {
+  twitter:   { icon:'🐦', label:'Twitter',   domain:'twitter.com' },
+  pixiv:     { icon:'🎨', label:'pixiv',      domain:'pixiv.net' },
+  instagram: { icon:'📷', label:'Instagram',  domain:'instagram.com' },
+  youtube:   { icon:'▶', label:'YouTube',    domain:'youtube.com' },
+  bluesky:   { icon:'☁', label:'Bluesky',    domain:'bsky.app' },
+};
+
+async function init() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const res = await fetch('data/artists.json');
+  const artists = await res.json();
+  const artist = artists.find(a => a.id === id);
+  const content = document.getElementById('content');
+
+  if (!artist) {
+    content.innerHTML = `<div style="text-align:center;padding:80px 20px;color:var(--text-muted)">참여자를 찾을 수 없어요</div>`;
+    return;
+  }
+  document.title = `${artist.nickname} — CW331 부산`;
+
+  const links = artist.links || {};
+  const events = artist.events || [];
+
+  content.innerHTML = `
+    <div class="artist-hero">
+      <div class="hero-top">
+        <div class="avatar-big">🎨</div>
+        <div>
+          <div class="nickname">${artist.nickname}</div>
+          <div class="handle">@${artist.id}</div>
+        </div>
+      </div>
+      ${artist.bio ? `<div class="bio">${artist.bio}</div>` : ''}
+      <div class="genre-tags">
+        ${(artist.tags||artist.genres||[]).map(t => `<span class="tag-chip">${t}</span>`).join('')}
+      </div>
+    </div>
+
+    ${Object.keys(links).length ? `
+    <div class="section">
+      <div class="section-title">외부 링크</div>
+      <div class="links-grid">
+        ${Object.entries(links).map(([k, url]) => {
+          const m = linkMeta[k] || { icon:'🔗', label:k, domain:'' };
+          return `<a class="link-btn" href="${url}" target="_blank" rel="noopener">
+            <span class="link-icon">${m.icon}</span>
+            <div>
+              <div class="link-label">${m.label}</div>
+              <div class="link-domain">${m.domain}</div>
+            </div>
+          </a>`;
+        }).join('')}
+      </div>
+    </div>` : ''}
+
+    ${events.length ? `
+    <div class="section">
+      <div class="section-title">참여 행사</div>
+      <div class="event-list">
+        ${events.map(e => `
+          <a class="event-item" href="booth.html?id=${e.booth}">
+            <div>
+              <div class="event-name">${e.name}</div>
+              <div class="event-booth">부스 ${e.booth}</div>
+            </div>
+            <div class="event-days">
+              ${e.days.includes('토')?'<span class="day-badge day1">토</span>':''}
+              ${e.days.includes('일')?'<span class="day-badge day2">일</span>':''}
+            </div>
+          </a>
+        `).join('')}
+      </div>
+    </div>` : ''}
+  `;
+}
+init();
+</script>
+</body>
+</html>

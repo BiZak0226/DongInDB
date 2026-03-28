@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터 변환기 — CW331 부산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f; --surface: #16161a; --surface2: #1e1e24;
+    --border: #2a2a35; --accent: #e8ff47; --accent2: #ff6b9d;
+    --text: #e8e8f0; --text-muted: #7a7a90; --radius: 10px;
+    --green: #34d399; --red: #f87171; --blue: #60a5fa;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Noto Sans KR',sans-serif; min-height:100vh; }
+
+  header {
+    border-bottom:1px solid var(--border); padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px; position:sticky; top:0;
+    background:rgba(13,13,15,0.92); backdrop-filter:blur(12px); z-index:100;
+  }
+  .logo { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; color:var(--accent); text-decoration:none; }
+  .logo span { color:var(--text-muted); font-size:13px; font-family:'Noto Sans KR',sans-serif; font-weight:300; letter-spacing:0; margin-left:8px; }
+  nav { display:flex; gap:4px; }
+  nav a { color:var(--text-muted); text-decoration:none; font-size:13px; padding:6px 14px; border-radius:6px; transition:all 0.15s; }
+  nav a:hover { background:var(--surface2); color:var(--text); }
+  nav a.active { color:var(--accent); background:var(--surface2); }
+
+  .container { max-width:1200px; margin:0 auto; padding:32px 24px 60px; }
+
+  .page-title { font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:2px; margin-bottom:6px; }
+  .page-title em { color:var(--accent); font-style:normal; }
+  .page-sub { color:var(--text-muted); font-size:13px; margin-bottom:32px; line-height:1.7; }
+
+  /* TABS */
+  .tabs { display:flex; gap:0; margin-bottom:28px; border-bottom:1px solid var(--border); }
+  .tab-btn {
+    padding:10px 20px; font-family:'Noto Sans KR',sans-serif; font-size:13px;
+    background:none; border:none; color:var(--text-muted); cursor:pointer;
+    border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.15s;
+  }
+  .tab-btn:hover { color:var(--text); }
+  .tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  /* TEMPLATE BOX */
+  .template-box {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; margin-bottom:20px;
+  }
+  .template-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; }
+  .template-cols { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .col-chip {
+    font-family:'DM Mono',monospace; font-size:11px; padding:4px 10px;
+    border-radius:4px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text-muted);
+  }
+  .col-chip.required { border-color:var(--accent); color:var(--accent); }
+  .col-chip.optional { border-color:var(--border); color:var(--text-muted); }
+  .template-note { font-size:12px; color:var(--text-muted); line-height:1.7; }
+  .template-note code { font-family:'DM Mono',monospace; background:var(--surface2); padding:1px 5px; border-radius:3px; color:var(--blue); font-size:11px; }
+
+  /* INPUT AREA */
+  .input-section { margin-bottom:20px; }
+  .section-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; display:block; }
+  textarea {
+    width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px 16px; color:var(--text); font-family:'DM Mono',monospace; font-size:12px;
+    line-height:1.6; resize:vertical; outline:none; transition:border-color 0.15s;
+    min-height:180px;
+  }
+  textarea:focus { border-color:var(--accent); }
+  textarea::placeholder { color:var(--text-muted); }
+
+  /* OPTIONS */
+  .options-row { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+  .option-group { display:flex; align-items:center; gap:8px; }
+  .option-label { font-size:12px; color:var(--text-muted); }
+  select {
+    background:var(--surface); border:1px solid var(--border); border-radius:6px;
+    padding:7px 12px; color:var(--text); font-family:'Noto Sans KR',sans-serif; font-size:12px;
+    outline:none; cursor:pointer;
+  }
+  select:focus { border-color:var(--accent); }
+
+  /* BUTTONS */
+  .btn-row { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+  .btn {
+    padding:10px 20px; border-radius:var(--radius); font-family:'Noto Sans KR',sans-serif;
+    font-size:13px; font-weight:500; cursor:pointer; border:none; transition:all 0.15s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary { background:var(--accent); color:#000; }
+  .btn-primary:hover { opacity:0.85; }
+  .btn-secondary { background:var(--surface); border:1px solid var(--border); color:var(--text); }
+  .btn-secondary:hover { border-color:var(--accent); }
+  .btn-green { background:rgba(52,211,153,0.15); border:1px solid var(--green); color:var(--green); }
+  .btn-green:hover { background:rgba(52,211,153,0.25); }
+  .btn-green:disabled { opacity:0.4; cursor:not-allowed; }
+
+  /* RESULT */
+  .result-area { position:relative; }
+  .result-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .result-stats { font-size:12px; color:var(--text-muted); }
+  .result-stats strong { color:var(--green); }
+  .result-stats .warn { color:var(--accent); }
+  pre {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; font-family:'DM Mono',monospace; font-size:11px; line-height:1.7;
+    overflow:auto; max-height:400px; color:var(--text);
+    white-space:pre-wrap; word-break:break-all;
+  }
+
+  /* VALIDATION */
+  .validation-list { list-style:none; margin-top:12px; display:flex; flex-direction:column; gap:4px; }
+  .validation-list li { font-size:12px; display:flex; align-items:center; gap:8px; }
+  .v-ok { color:var(--green); }
+  .v-warn { color:var(--accent); }
+  .v-err { color:var(--red); }
+
+  /* MERGE SECTION */
+  .merge-note {
+    background:rgba(232,255,71,0.06); border:1px solid rgba(232,255,71,0.2);
+    border-radius:var(--radius); padding:14px 18px; font-size:12px;
+    color:var(--text-muted); line-height:1.8; margin-bottom:20px;
+  }
+  .merge-note strong { color:var(--accent); }
+
+  /* COPY TOAST */
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--green); color:#000; padding:10px 20px; border-radius:8px;
+    font-size:13px; font-weight:700; opacity:0; pointer-events:none;
+    transition:all 0.25s; z-index:999;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* COLUMN MAPPER */
+  .mapper-grid { display:grid; grid-template-columns:1fr 32px 1fr; gap:8px; align-items:center; margin-bottom:16px; }
+  .mapper-row { display:contents; }
+  .mapper-source { font-family:'DM Mono',monospace; font-size:11px; padding:7px 10px; background:var(--surface2); border:1px solid var(--border); border-radius:5px; color:var(--text-muted); }
+  .mapper-arrow { text-align:center; color:var(--border); font-size:16px; }
+  .mapper-select { background:var(--surface); border:1px solid var(--border); border-radius:5px; padding:6px 8px; color:var(--text); font-family:'DM Mono',monospace; font-size:11px; outline:none; }
+  .mapper-select:focus { border-color:var(--accent); }
+  .mapper-header { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); padding:0 0 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+    <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="container">
+  <div class="page-title">데이터 <em>변환기</em></div>
+  <p class="page-sub">구글 시트 / 엑셀에서 복사한 TSV·CSV 데이터를 사이트용 JSON으로 변환합니다.<br>변환된 JSON을 <code style="font-family:'DM Mono',monospace;background:var(--surface2);padding:2px 6px;border-radius:3px;font-size:12px;color:var(--blue)">data/</code> 폴더에 덮어쓰거나, 아래 <a href="admin.html" style="color:var(--accent)">편집 페이지</a>에 붙여넣기하세요.</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="booths">부스 데이터</button>
+    <button class="tab-btn" data-tab="artists">참여자 데이터</button>
+    <button class="tab-btn" data-tab="goods">굿즈 데이터</button>
+  </div>
+
+  <!-- ===== BOOTHS TAB ===== -->
+  <div class="tab-content active" id="tab-booths">
+    <div class="template-box">
+      <div class="template-label">스프레드시트 컬럼 형식</div>
+      <div class="template-cols">
+        <span class="col-chip required">id</span>
+        <span class="col-chip required">name</span>
+        <span class="col-chip required">numbers</span>
+        <span class="col-chip required">spec</span>
+        <span class="col-chip required">days</span>
+        <span class="col-chip optional">tags</span>
+        <span class="col-chip optional">description</span>
+        <span class="col-chip optional">infoImages</span>
+        <span class="col-chip optional">artists</span>
+      </div>
+      <div class="template-note">
+        • <span style="color:var(--accent)">필수</span> / 회색 = 선택<br>
+        • <code>numbers</code>: 여러 칸이면 공백으로 구분 — <code>BB_25 BB_26 BB_27</code><br>
+        • <code>days</code>: <code>양일</code> / <code>토</code> / <code>일</code><br>
+        • <code>tags</code>: 판매 작품명, 쉼표 구분 — <code>블루아카이브,원피스,프리코네</code><br>
+        • <code>artists</code>: 참여자 id, 쉼표 구분<br>
+        • 외부 링크(위치폼 등)는 변환 후 <a href="admin.html" style="color:var(--accent)">편집 페이지</a>에서 추가하세요<br>
+        • 첫 줄은 헤더(컬럼명)로 인식합니다
+      </div>
+    </div>
+
+    <div class="input-section">
+      <span class="section-label">TSV / CSV 붙여넣기</span>
+      <textarea id="boothsInput" placeholder="구글 시트에서 셀 범위를 복사(Ctrl+C)한 뒤 여기에 붙여넣기(Ctrl+V)하세요.
+
+id	name	numbers	spec	days	tags	description
+ba-01	파란나비	BA_01 BA_02	전문	양일	블루아카이브,원피스	따뜻한 BL 오리지널 단편집"></textarea>
+    </div>
+
+    <div class="options-row">
+      <div class="option-group">
+        <span class="option-label">구분자</span>
+        <select id="boothsSep">
+          <option value="tab">탭 (구글시트 복붙)</option>
+          <option value="comma">쉼표 CSV</option>
+          <option value="semicolon">세미콜론</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <span class="option-label">기존 booths.json과</span>
+        <select id="boothsMerge">
+          <option value="merge">병합 (없는 항목만 추가)</option>
+          <option value="update">업데이트 (id 일치 시 덮어쓰기)</option>
+          <option value="replace">전체 교체</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="boothsMapper" style="display:none">
+      <span class="section-label">컬럼 매핑 (자동감지 후 수동 조정 가능)</span>
+      <div class="mapper-grid" id="mapperGrid">
+        <span class="mapper-header">스프레드시트 컬럼</span>
+        <span></span>
+        <span class="mapper-header">JSON 필드</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="convertBooths()">▶ 변환하기</button>
+      <button class="btn btn-secondary" onclick="loadSample('booths')">샘플 불러오기</button>
+    </div>
+
+    <div id="boothsResult" style="display:none">
+      <div class="result-area">
+        <div class="result-header">
+          <div class="result-stats" id="boothsStats"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary" style="padding:7px 14px;font-size:12px" onclick="copyResult('booths')">복사</button>
+            <button class="btn btn-green" id="boothsDownloadBtn" onclick="downloadJSON('booths')" disabled>↓ booths.json 저장</button>
+          </div>
+        </div>
+        <pre id="boothsJSON"></pre>
+        <ul class="validation-list" id="boothsValidation"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ARTISTS TAB ===== -->
+  <div class="tab-content" id="tab-artists">
+    <div class="template-box">
+      <div class="template-label">스프레드시트 컬럼 형식</div>
+      <div class="template-cols">
+        <span class="col-chip required">id</span>
+        <span class="col-chip required">nickname</span>
+        <span class="col-chip optional">bio</span>
+        <span class="col-chip optional">tags</span>
+        <span class="col-chip optional">twitter</span>
+        <span class="col-chip optional">pixiv</span>
+        <span class="col-chip optional">instagram</span>
+        <span class="col-chip optional">youtube</span>
+        <span class="col-chip optional">bluesky</span>
+        <span class="col-chip optional">booth_id</span>
+      </div>
+      <div class="template-note">
+        • <code>id</code>: 영문/숫자 조합 고유값 (트위터 핸들 등 추천)<br>
+        • <code>tags</code>: 쉼표 구분<br>
+        • <code>booth_id</code>: 참여 부스 id, 쉼표 구분 가능<br>
+        • SNS 링크는 전체 URL 또는 @핸들 입력 — 자동으로 URL 완성됩니다
+      </div>
+    </div>
+
+    <div class="input-section">
+      <span class="section-label">TSV / CSV 붙여넣기</span>
+      <textarea id="artistsInput" placeholder="id	nickname	bio	tags	twitter	pixiv
+starcraft_kr	별빛공방	BL 오리지널 작가	BL,오리지널	@starcraft_kr	12345678"></textarea>
+    </div>
+
+    <div class="options-row">
+      <div class="option-group">
+        <span class="option-label">구분자</span>
+        <select id="artistsSep">
+          <option value="tab">탭 (구글시트 복붙)</option>
+          <option value="comma">쉼표 CSV</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <span class="option-label">기존 데이터와</span>
+        <select id="artistsMerge">
+          <option value="merge">병합</option>
+          <option value="update">업데이트</option>
+          <option value="replace">전체 교체</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="convertArtists()">▶ 변환하기</button>
+      <button class="btn btn-secondary" onclick="loadSample('artists')">샘플 불러오기</button>
+    </div>
+
+    <div id="artistsResult" style="display:none">
+      <div class="result-area">
+        <div class="result-header">
+          <div class="result-stats" id="artistsStats"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary" style="padding:7px 14px;font-size:12px" onclick="copyResult('artists')">복사</button>
+            <button class="btn btn-green" id="artistsDownloadBtn" onclick="downloadJSON('artists')" disabled>↓ artists.json 저장</button>
+          </div>
+        </div>
+        <pre id="artistsJSON"></pre>
+        <ul class="validation-list" id="artistsValidation"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GOODS TAB ===== -->
+  <div class="tab-content" id="tab-goods">
+    <div class="template-box">
+      <div class="template-label">스프레드시트 컬럼 형식</div>
+      <div class="template-cols">
+        <span class="col-chip required">booth_id</span>
+        <span class="col-chip required">name</span>
+        <span class="col-chip required">type</span>
+        <span class="col-chip optional">price</span>
+        <span class="col-chip optional">note</span>
+      </div>
+      <div class="template-note">
+        • <code>booth_id</code>: 부스 id (예: <code>ba-01</code>)<br>
+        • <code>type</code>: <code>동인지</code> / <code>굿즈</code> / <code>무료배포</code> 등 자유 입력<br>
+        • <code>price</code>: 숫자만 입력 (원 단위), 미정이면 비워두세요<br>
+        • 같은 <code>booth_id</code>의 항목들이 해당 부스의 <code>goods</code> 배열로 묶입니다
+      </div>
+    </div>
+
+    <div class="merge-note">
+      <strong>💡 사용 흐름:</strong> 시트에서 굿즈 목록 작성 → 여기서 변환 → 생성된 JSON을 복사해서 booths.json에 붙여넣거나, <a href="admin.html" style="color:var(--accent)">편집 페이지</a>의 굿즈 칸에 직접 입력하세요.
+    </div>
+
+    <div class="input-section">
+      <span class="section-label">TSV / CSV 붙여넣기</span>
+      <textarea id="goodsInput" placeholder="booth_id	name	type	price
+ba-01	단편집 Vol.1	동인지	8000
+ba-01	아크릴 키링	굿즈	12000
+ba-02	포스터 A4	굿즈	7000"></textarea>
+    </div>
+
+    <div class="options-row">
+      <div class="option-group">
+        <span class="option-label">구분자</span>
+        <select id="goodsSep">
+          <option value="tab">탭</option>
+          <option value="comma">쉼표</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="convertGoods()">▶ 변환하기</button>
+      <button class="btn btn-secondary" onclick="loadSample('goods')">샘플 불러오기</button>
+    </div>
+
+    <div id="goodsResult" style="display:none">
+      <div class="result-area">
+        <div class="result-header">
+          <div class="result-stats" id="goodsStats"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary" style="padding:7px 14px;font-size:12px" onclick="copyResult('goods')">복사</button>
+          </div>
+        </div>
+        <pre id="goodsJSON"></pre>
+        <ul class="validation-list" id="goodsValidation"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">클립보드에 복사됐어요!</div>
+
+<script>
+// ─── Helpers ────────────────────────────────────────────
+function getSep(id) {
+  const v = document.getElementById(id).value;
+  return v === 'tab' ? '\t' : v === 'comma' ? ',' : ';';
+}
+
+function parseTable(raw, sep) {
+  const lines = raw.trim().split('\n').filter(l => l.trim());
+  if (!lines.length) return { headers: [], rows: [] };
+  const headers = lines[0].split(sep).map(h => h.trim());
+  const rows = lines.slice(1).map(l => {
+    const cells = l.split(sep).map(c => c.trim());
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = cells[i] || ''; });
+    return obj;
+  });
+  return { headers, rows };
+}
+
+function showToast(msg = '클립보드에 복사됐어요!') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function setResult(prefix, data, stats, validations) {
+  const json = JSON.stringify(data, null, 2);
+  document.getElementById(`${prefix}Result`).style.display = 'block';
+  document.getElementById(`${prefix}JSON`).textContent = json;
+  document.getElementById(`${prefix}Stats`).innerHTML = stats;
+  const vl = document.getElementById(`${prefix}Validation`);
+  vl.innerHTML = validations.map(v => `<li class="v-${v.type}">${v.type==='ok'?'✓':v.type==='warn'?'⚠':'✕'} ${v.msg}</li>`).join('');
+  const btn = document.getElementById(`${prefix}DownloadBtn`);
+  if (btn) btn.disabled = false;
+  window[`_result_${prefix}`] = json;
+}
+
+function copyResult(prefix) {
+  const json = window[`_result_${prefix}`];
+  if (!json) return;
+  navigator.clipboard.writeText(json).then(() => showToast());
+}
+
+function downloadJSON(prefix) {
+  const json = window[`_result_${prefix}`];
+  if (!json) return;
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${prefix}.json`;
+  a.click();
+  showToast(`${prefix}.json 다운로드 완료!`);
+}
+
+// ─── BOOTHS ─────────────────────────────────────────────
+function convertBooths() {
+  const raw = document.getElementById('boothsInput').value;
+  const sep = getSep('boothsSep');
+  const { headers, rows } = parseTable(raw, sep);
+  if (!rows.length) { alert('데이터를 입력해주세요'); return; }
+
+  const validations = [];
+  const knownFields = ['id','name','numbers','spec','days','tags','description','infoImages','artists','displayNumber','links'];
+  const unknownCols = headers.filter(h => !knownFields.includes(h));
+  if (unknownCols.length) validations.push({ type:'warn', msg:`인식되지 않은 컬럼 무시됨: ${unknownCols.join(', ')}` });
+
+  const result = rows.map((r, i) => {
+    const numbers = (r.numbers || r.id || '').split(/\s+/).filter(Boolean);
+    const daysRaw = r.days || '양일';
+    const days = daysRaw === '양일' ? ['토','일'] : daysRaw === '토' ? ['토'] : daysRaw === '일' ? ['일'] : [daysRaw];
+    const tags = r.tags ? r.tags.split(/[,，]/).map(g=>g.trim()).filter(Boolean) : [];
+    const artists = r.artists ? r.artists.split(/[,，]/).map(a=>a.trim()).filter(Boolean) : [];
+    const id = r.id || (numbers[0] ? numbers[0].replace('_','-').toLowerCase() : `booth-${i+1}`);
+    const displayNumber = numbers.length === 1 ? numbers[0] : numbers.length > 1 ? `${numbers[0]}~${numbers[numbers.length-1]}` : id;
+
+    if (!r.name) validations.push({ type:'warn', msg:`행 ${i+2}: name 없음` });
+
+    return {
+      id, name: r.name || '', numbers, displayNumber,
+      spec: r.spec || '', days, tags,
+      description: r.description || '',
+      infoImages: r.infoImages ? r.infoImages.split('|').map(s=>s.trim()).filter(Boolean) : [],
+      links: [], artists, goods: []
+    };
+  });
+
+  validations.unshift({ type:'ok', msg:`${result.length}개 부스 변환 성공` });
+  const stats = `<strong>${result.length}</strong>개 부스 · 컬럼 ${headers.length}개`;
+  setResult('booths', result, stats, validations);
+}
+
+// ─── ARTISTS ────────────────────────────────────────────
+function convertArtists() {
+  const raw = document.getElementById('artistsInput').value;
+  const sep = getSep('artistsSep');
+  const { headers, rows } = parseTable(raw, sep);
+  if (!rows.length) { alert('데이터를 입력해주세요'); return; }
+
+  const validations = [];
+  const snsPlatforms = ['twitter','pixiv','instagram','youtube','bluesky','threads'];
+
+  function buildUrl(platform, val) {
+    if (!val) return null;
+    if (val.startsWith('http')) return val;
+    const handle = val.replace('@','');
+    const base = { twitter:'https://twitter.com/', pixiv:'https://pixiv.net/users/', instagram:'https://instagram.com/', youtube:'https://youtube.com/@', bluesky:'https://bsky.app/profile/', threads:'https://threads.net/@' };
+    return base[platform] ? base[platform] + handle : val;
+  }
+
+  const result = rows.map((r, i) => {
+    if (!r.id) validations.push({ type:'warn', msg:`행 ${i+2}: id 없음` });
+    const links = {};
+    snsPlatforms.forEach(p => { if (r[p]) links[p] = buildUrl(p, r[p]); });
+
+    const tags = r.tags ? r.tags.split(/[,，]/).map(g=>g.trim()).filter(Boolean) : [];
+    const boothIds = r.booth_id ? r.booth_id.split(/[,，]/).map(b=>b.trim()).filter(Boolean) : [];
+    const events = boothIds.map(bid => ({ name:'코믹월드 331 부산', booth: bid, days: ['토','일'] }));
+
+    return {
+      id: r.id || `artist-${i+1}`,
+      nickname: r.nickname || '',
+      bio: r.bio || '',
+      tags, links, events, avatar: ''
+    };
+  });
+
+  validations.unshift({ type:'ok', msg:`${result.length}명 참여자 변환 성공` });
+  setResult('artists', result, `<strong>${result.length}</strong>명 참여자`, validations);
+}
+
+// ─── GOODS ──────────────────────────────────────────────
+function convertGoods() {
+  const raw = document.getElementById('goodsInput').value;
+  const sep = getSep('goodsSep');
+  const { headers, rows } = parseTable(raw, sep);
+  if (!rows.length) { alert('데이터를 입력해주세요'); return; }
+
+  const validations = [];
+  const grouped = {};
+
+  rows.forEach((r, i) => {
+    const bid = r.booth_id;
+    if (!bid) { validations.push({ type:'warn', msg:`행 ${i+2}: booth_id 없음, 건너뜀` }); return; }
+    if (!grouped[bid]) grouped[bid] = [];
+    const price = r.price ? parseInt(r.price.replace(/[^0-9]/g,'')) : 0;
+    grouped[bid].push({
+      name: r.name || '(미입력)',
+      type: r.type || '굿즈',
+      price,
+      ...(r.note ? { note: r.note } : {})
+    });
+  });
+
+  const boothCount = Object.keys(grouped).length;
+  const totalGoods = rows.length;
+  validations.unshift({ type:'ok', msg:`${boothCount}개 부스, 총 ${totalGoods}개 굿즈 변환 성공` });
+  validations.push({ type:'warn', msg:'이 JSON을 booths.json의 각 부스 goods 필드에 붙여넣거나, 편집 페이지를 활용하세요' });
+
+  setResult('goods', grouped, `<strong>${boothCount}</strong>개 부스 · <strong>${totalGoods}</strong>개 굿즈`, validations);
+  // goods는 downloadBtn 없으므로 별도 처리
+  document.getElementById('goodsDownloadBtn') && (document.getElementById('goodsDownloadBtn').disabled = false);
+}
+
+// ─── SAMPLES ─────────────────────────────────────────────
+const samples = {
+  booths: `id\tname\tnumbers\tspec\tdays\ttags\tdescription
+ba-01\t파란나비\tBA_01 BA_02\t전문\t양일\tBL,오리지널\t따뜻한 BL 오리지널 단편집
+ba-03\t감뀰포장학과\tBA_03 BA_04\t전문\t양일\t일반,팬아트\t다양한 장르 굿즈
+bb-33\tOof\tBB_33\t전문\t토\t오리지널\t토요일 한정 참여`,
+  artists: `id\tnickname\tbio\ttags\ttwitter\tpixiv\tbooth_id
+bluewing_kr\t파란나비\tBL 전문 작가입니다\tBL,오리지널\t@bluewing_kr\t12345678\tba-01
+sweetart\t감뀰\t팬아트 굿즈 제작\t일반,팬아트\t@sweetart_\t\tba-03`,
+  goods: `booth_id\tname\ttype\tprice
+ba-01\t단편집 Vol.1\t동인지\t8000
+ba-01\t아크릴 키링\t굿즈\t12000
+ba-01\t엽서팩 5종\t굿즈\t5000
+ba-03\t포스터 A4\t굿즈\t7000
+ba-03\t마스킹테이프\t굿즈\t3500`
+};
+
+function loadSample(tab) {
+  document.getElementById(`${tab}Input`).value = samples[tab];
+}
+
+// ─── TABS ────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+  };
+});
+</script>
+</body>
+</html>

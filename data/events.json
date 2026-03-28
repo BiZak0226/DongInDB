@@ -1,0 +1,77 @@
+[
+  {
+    "id": "cw_331",
+    "name": "코믹월드 331회 부산",
+    "shortName": "CW331 부산",
+    "type": "comicworld",
+    "episode": 331,
+    "venue": "BEXCO 제2전시장",
+    "city": "부산",
+    "dates": [
+      "2026-03-28 ~ 2026-03-29"
+    ],
+    "dataPath": "data/booths.json",
+    "active": true
+  },
+  {
+    "id": "cw_322",
+    "name": "코믹월드 332 수원",
+    "type": "comicworld",
+    "episode": 322,
+    "city": "수원",
+    "venue": "수원메쎄 전관",
+    "dates": [
+      "2026-05-02 ~ 2026-05-03"
+    ],
+    "active": false
+  },
+  {
+    "id": "cw_333",
+    "name": "코믹월드 333 부산",
+    "type": "comicworld",
+    "episode": 333,
+    "city": "부산",
+    "venue": "부산 벡스코 2전시장 4홀",
+    "dates": [
+      "2026-05-16 ~ 2026-05-17"
+    ],
+    "active": false
+  },
+  {
+    "id": "cw_334",
+    "name": "코믹월드 SUMMER 2026",
+    "type": "comicworld",
+    "episode": 334,
+    "city": "일산",
+    "venue": "일산 킨텍스 제1전시장",
+    "dates": [
+      "2026-07-18 ~ 2026-07-19"
+    ],
+    "active": false
+  },
+  {
+    "id": "cw_335",
+    "name": "코믹월드 335 일산",
+    "type": "comicworld",
+    "episode": 335,
+    "city": "일산",
+    "venue": "일산 킨텍스 제1전시장",
+    "dates": [
+      "2026-08-15 ~ 2026-08-16"
+    ],
+    "active": false
+  },
+  {
+    "id": "comiverse_1",
+    "name": "코미버스",
+    "type": "comiverse",
+    "episode": 1,
+    "city": "서울",
+    "venue": "양재 aT센터 제1전시장",
+    "dates": [
+      "2026-05-23 ~ 2026-05-24"
+    ],
+    "active": false,
+    "page":"https://comiverse.kr/"
+  }
+]

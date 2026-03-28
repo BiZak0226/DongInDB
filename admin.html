@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>편집 패널 — CW331 부산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f; --surface: #16161a; --surface2: #1e1e24;
+    --border: #2a2a35; --accent: #e8ff47; --accent2: #ff6b9d;
+    --text: #e8e8f0; --text-muted: #7a7a90; --radius: 10px;
+    --green: #34d399; --red: #f87171; --blue: #60a5fa;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Noto Sans KR',sans-serif; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+
+  header {
+    border-bottom:1px solid var(--border); padding:0 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    height:52px; flex-shrink:0; background:rgba(13,13,15,0.95); z-index:100;
+  }
+  .logo { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--accent); text-decoration:none; }
+  .logo span { color:var(--text-muted); font-size:12px; font-family:'Noto Sans KR',sans-serif; font-weight:300; letter-spacing:0; margin-left:8px; }
+  nav { display:flex; gap:4px; }
+  nav a { color:var(--text-muted); text-decoration:none; font-size:12px; padding:5px 12px; border-radius:6px; transition:all 0.15s; }
+  nav a:hover { background:var(--surface2); color:var(--text); }
+  nav a.active { color:var(--accent); background:var(--surface2); }
+
+  /* SAVE BAR */
+  .save-bar {
+    background:rgba(22,22,26,0.98); border-bottom:1px solid var(--border);
+    padding:8px 20px; display:flex; align-items:center; justify-content:space-between;
+    flex-shrink:0; gap:12px;
+  }
+  .save-bar-left { font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:10px; }
+  .unsaved-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .save-bar-right { display:flex; gap:8px; }
+  .btn { padding:7px 16px; border-radius:7px; font-family:'Noto Sans KR',sans-serif; font-size:12px; font-weight:500; cursor:pointer; border:none; transition:all 0.15s; display:inline-flex; align-items:center; gap:6px; }
+  .btn-primary { background:var(--accent); color:#000; }
+  .btn-primary:hover { opacity:0.85; }
+  .btn-secondary { background:var(--surface); border:1px solid var(--border); color:var(--text); }
+  .btn-secondary:hover { border-color:var(--accent); }
+  .btn-danger { background:rgba(248,113,113,0.15); border:1px solid var(--red); color:var(--red); }
+  .btn-danger:hover { background:rgba(248,113,113,0.25); }
+  .btn-sm { padding:5px 12px; font-size:11px; }
+
+  /* MAIN LAYOUT */
+  .main { display:flex; flex:1; overflow:hidden; }
+
+  /* SIDEBAR LIST */
+  .sidebar-list {
+    width:260px; border-right:1px solid var(--border);
+    background:var(--surface); display:flex; flex-direction:column; flex-shrink:0;
+  }
+  .list-search { padding:12px; border-bottom:1px solid var(--border); }
+  .list-search input {
+    width:100%; background:var(--surface2); border:1px solid var(--border);
+    border-radius:7px; padding:8px 12px; color:var(--text); font-family:'Noto Sans KR',sans-serif;
+    font-size:12px; outline:none;
+  }
+  .list-search input:focus { border-color:var(--accent); }
+  .list-filters { padding:8px 12px; border-bottom:1px solid var(--border); display:flex; gap:5px; flex-wrap:wrap; }
+  .list-filter-btn {
+    font-size:10px; padding:3px 8px; border-radius:10px; border:1px solid var(--border);
+    background:none; color:var(--text-muted); cursor:pointer; transition:all 0.1s;
+  }
+  .list-filter-btn.active { background:var(--accent); border-color:var(--accent); color:#000; font-weight:700; }
+  .booth-list { flex:1; overflow-y:auto; }
+  .booth-list-item {
+    padding:10px 12px; border-bottom:1px solid var(--border); cursor:pointer;
+    transition:background 0.1s; display:flex; justify-content:space-between; align-items:flex-start;
+  }
+  .booth-list-item:hover { background:var(--surface2); }
+  .booth-list-item.active { background:rgba(232,255,71,0.06); border-left:2px solid var(--accent); }
+  .booth-list-item.has-info { }
+  .item-name { font-size:13px; font-weight:500; margin-bottom:2px; }
+  .item-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); }
+  .item-badges { display:flex; gap:3px; flex-wrap:wrap; }
+  .item-badge { font-size:9px; padding:1px 5px; border-radius:3px; }
+  .ib-sat { background:rgba(232,255,71,0.15); color:var(--accent); }
+  .ib-sun { background:rgba(255,107,157,0.15); color:var(--accent2); }
+  .ib-info { background:rgba(52,211,153,0.15); color:var(--green); }
+  .ib-goods { background:rgba(96,165,250,0.15); color:var(--blue); }
+  .list-count { padding:8px 12px; font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); border-top:1px solid var(--border); flex-shrink:0; }
+
+  /* EDITOR PANEL */
+  .editor { flex:1; overflow-y:auto; padding:24px; }
+  .editor-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:12px; color:var(--text-muted); text-align:center; }
+  .editor-empty .icon { font-size:40px; }
+
+  .editor-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; }
+  .editor-title { font-size:22px; font-weight:700; margin-bottom:4px; }
+  .editor-meta { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted); display:flex; gap:10px; }
+  .spec-badge { font-size:10px; padding:3px 8px; border-radius:4px; font-weight:600; }
+  .spec-전문 { background:rgba(139,92,246,0.2);color:#a78bfa; }
+  .spec-청년 { background:rgba(16,185,129,0.2);color:#34d399; }
+  .spec-성덕 { background:rgba(245,158,11,0.2);color:#fbbf24; }
+  .spec-문구전문,.spec-문구청년 { background:rgba(59,130,246,0.2);color:#60a5fa; }
+  .spec-코스어성덕 { background:rgba(236,72,153,0.2);color:#f472b6; }
+
+  /* SECTIONS */
+  .edit-section { margin-bottom:28px; }
+  .section-head { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+
+  /* FORM FIELDS */
+  .field { margin-bottom:12px; }
+  .field-label { font-size:11px; color:var(--text-muted); margin-bottom:5px; display:block; }
+  input[type=text], input[type=url], input[type=number], textarea.field-input {
+    width:100%; background:var(--surface); border:1px solid var(--border); border-radius:7px;
+    padding:9px 12px; color:var(--text); font-family:'Noto Sans KR',sans-serif; font-size:13px;
+    outline:none; transition:border-color 0.15s;
+  }
+  input[type=text]:focus, input[type=url]:focus, input[type=number]:focus, textarea.field-input:focus { border-color:var(--accent); }
+  input::placeholder, textarea::placeholder { color:var(--text-muted); }
+  textarea.field-input { resize:vertical; min-height:80px; line-height:1.6; }
+
+  /* GENRE TAGS */
+  .genre-editor { display:flex; flex-wrap:wrap; gap:6px; }
+  .genre-toggle {
+    font-size:11px; padding:5px 12px; border-radius:5px; border:1px solid var(--border);
+    background:none; color:var(--text-muted); cursor:pointer; transition:all 0.15s;
+  }
+  .genre-toggle.on { border-color:var(--accent); color:var(--accent); background:rgba(232,255,71,0.1); }
+  .genre-custom { display:flex; gap:6px; margin-top:8px; width:100%; }
+  .genre-custom input { flex:1; }
+
+  /* GOODS TABLE */
+  .goods-editor { }
+  .goods-row { display:grid; grid-template-columns:1fr 80px 90px 36px; gap:6px; margin-bottom:6px; align-items:center; }
+  .goods-row-header { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px; }
+  .goods-row input { padding:7px 10px; }
+  .del-btn { background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); border-radius:5px; color:var(--red); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; height:34px; transition:all 0.1s; }
+  .del-btn:hover { background:rgba(248,113,113,0.2); }
+
+  /* TAG PILLS */
+  .tag-pill { display:inline-flex; align-items:center; gap:4px; background:rgba(96,165,250,0.12); border:1px solid rgba(96,165,250,0.25); color:#93c5fd; font-size:12px; padding:4px 10px; border-radius:5px; }
+
+  /* LINK ROWS */
+  .link-row { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:12px; margin-bottom:8px; }
+  .link-row-top { display:grid; grid-template-columns:130px 1fr 36px; gap:6px; margin-bottom:6px; }
+  .link-row-bottom { display:grid; grid-template-columns:1fr; gap:6px; }
+  .link-type-select { background:var(--surface); border:1px solid var(--border); border-radius:7px; padding:8px 10px; color:var(--text); font-family:'Noto Sans KR',sans-serif; font-size:12px; outline:none; }
+  .link-type-select:focus { border-color:var(--accent); }
+  .add-btn { display:inline-flex; align-items:center; gap:6px; background:none; border:1px dashed var(--border); border-radius:7px; padding:7px 14px; color:var(--text-muted); cursor:pointer; font-size:12px; width:100%; justify-content:center; transition:all 0.15s; margin-top:4px; }
+  .add-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* ARTISTS */
+  .artist-row { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:12px; margin-bottom:8px; }
+  .artist-row-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .artist-row-title { font-size:13px; font-weight:500; }
+  .artist-links-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .link-field { display:flex; flex-direction:column; gap:4px; }
+  .link-field label { font-size:10px; color:var(--text-muted); font-family:'DM Mono',monospace; }
+
+  /* JSON EXPORT */
+  .export-area { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .export-tabs { display:flex; border-bottom:1px solid var(--border); }
+  .export-tab { padding:8px 16px; font-size:12px; background:none; border:none; color:var(--text-muted); cursor:pointer; transition:all 0.15s; }
+  .export-tab.active { color:var(--accent); background:rgba(232,255,71,0.05); }
+  .export-pre { padding:16px; font-family:'DM Mono',monospace; font-size:11px; line-height:1.7; overflow:auto; max-height:300px; color:var(--text); white-space:pre-wrap; word-break:break-all; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--green); color:#000; padding:10px 20px; border-radius:8px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:all 0.25s; z-index:999; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+    <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="save-bar">
+  <div class="save-bar-left">
+    <span id="modeIndicator" style="font-family:'DM Mono',monospace;font-size:11px">⏳ 서버 확인 중…</span>
+    <span style="color:var(--border)">|</span>
+    <span id="saveStatus" style="color:var(--text-muted)">부스를 선택하면 편집을 시작할 수 있어요</span>
+  </div>
+  <div class="save-bar-right">
+    <button class="btn btn-secondary" onclick="exportAll()">↓ JSON 내보내기</button>
+    <button class="btn btn-primary" onclick="saveAll()" id="mainSaveBtn">💾 저장</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LIST -->
+  <div class="sidebar-list">
+    <div class="list-search">
+      <input type="text" id="listSearch" placeholder="부스명 검색…" oninput="renderList()">
+    </div>
+    <div class="list-filters">
+      <button class="list-filter-btn active" data-f="all" onclick="setListFilter(this,'all')">전체</button>
+      <button class="list-filter-btn" data-f="토" onclick="setListFilter(this,'토')">토</button>
+      <button class="list-filter-btn" data-f="일" onclick="setListFilter(this,'일')">일</button>
+      <button class="list-filter-btn" data-f="미완성" onclick="setListFilter(this,'미완성')">미완성</button>
+    </div>
+    <div class="booth-list" id="boothList"></div>
+    <div class="list-count" id="listCount"></div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor" id="editor">
+    <div class="editor-empty">
+      <div class="icon">✏️</div>
+      <div>
+        <div style="font-size:15px;font-weight:600;margin-bottom:6px">좌측에서 부스를 선택하세요</div>
+        <div style="font-size:13px">인포 이미지, 굿즈, 참여자, 장르를 편집할 수 있어요</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div id="exportModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(700px,95vw);max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:16px;font-weight:700">JSON 내보내기</div>
+      <button onclick="closeExport()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer">×</button>
+    </div>
+    <div class="export-area" style="flex:1;overflow:hidden;border:none;border-radius:0">
+      <div class="export-tabs">
+        <button class="export-tab active" onclick="switchExport('booths',this)">booths.json</button>
+        <button class="export-tab" onclick="switchExport('artists',this)">artists.json</button>
+      </div>
+      <pre class="export-pre" id="exportPre"></pre>
+    </div>
+    <div style="padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-secondary" onclick="copyExport()">복사</button>
+      <button class="btn btn-primary" onclick="downloadExport()">↓ 다운로드</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GENRES = ['BL','GL','오리지널','팬아트','판타지','현대물','일반','피규어','코스프레','기타'];
+const SNS_PLATFORMS = [
+  { key:'twitter', label:'Twitter/X', placeholder:'@handle 또는 URL' },
+  { key:'pixiv', label:'pixiv', placeholder:'user ID 또는 URL' },
+  { key:'instagram', label:'Instagram', placeholder:'@handle 또는 URL' },
+  { key:'youtube', label:'YouTube', placeholder:'@handle 또는 URL' },
+  { key:'bluesky', label:'Bluesky', placeholder:'handle.bsky.social' },
+];
+
+let booths = [];
+let artists = [];
+let currentBoothId = null;
+let dirty = false;
+let listFilter = 'all';
+let exportMode = 'booths';
+
+// ─── API MODE 감지 ───────────────────────────────────────
+let API_MODE = false;  // true = Express 서버, false = 정적(내보내기 방식)
+
+async function detectApiMode() {
+  try {
+    const r = await fetch('/api/health', { signal: AbortSignal.timeout(800) });
+    if (r.ok) { API_MODE = true; return true; }
+  } catch(e) {}
+  return false;
+}
+
+function updateModeIndicator() {
+  const el = document.getElementById('modeIndicator');
+  if (!el) return;
+  if (API_MODE) {
+    el.innerHTML = `<span style="color:var(--green)">● API 모드 — 저장 즉시 반영</span>`;
+  } else {
+    el.innerHTML = `<span style="color:var(--accent)">● 정적 모드 — JSON 내보내기 필요</span>`;
+  }
+}
+
+// ─── LOAD ────────────────────────────────────────────────
+async function init() {
+  await detectApiMode();
+  updateModeIndicator();
+  await loadWorks(); // works.json 캐시
+
+  const boothsUrl  = API_MODE ? '/api/booths'  : 'data/booths.json';
+  const artistsUrl = API_MODE ? '/api/artists' : 'data/artists.json';
+
+  try {
+    const [br, ar] = await Promise.all([fetch(boothsUrl), fetch(artistsUrl)]);
+    booths = await br.json();
+    artists = await ar.json();
+  } catch(e) {
+    showToast('JSON을 불러올 수 없어요', 'error');
+    booths = [];
+    document.getElementById('saveStatus').innerHTML = `<span style="color:var(--red)">⚠ 로드 실패 — JSON 붙여넣기로 시작하세요</span>`;
+  }
+  renderList();
+  renderImportZone();
+}
+
+// ─── LIST ─────────────────────────────────────────────────
+function setListFilter(btn, f) {
+  document.querySelectorAll('.list-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  listFilter = f;
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById('listSearch').value.toLowerCase();
+  let filtered = booths.filter(b => {
+    if (q && !b.name.toLowerCase().includes(q) && !b.displayNumber.toLowerCase().includes(q)) return false;
+    if (listFilter === '토') return b.days.includes('토');
+    if (listFilter === '일') return b.days.includes('일');
+    if (listFilter === '미완성') return !(b.infoImages?.length||b.infoImage) && !b.goods?.length && !b.tags?.length;
+    return true;
+  });
+
+  document.getElementById('listCount').textContent = `${filtered.length} / ${booths.length}개`;
+  document.getElementById('boothList').innerHTML = filtered.map(b => `
+    <div class="booth-list-item ${b.id === currentBoothId ? 'active' : ''}" onclick="selectBooth('${b.id}')">
+      <div>
+        <div class="item-name">${b.name}</div>
+        <div class="item-num">${b.displayNumber}</div>
+      </div>
+      <div class="item-badges">
+        ${b.days.includes('토') ? '<span class="item-badge ib-sat">토</span>' : ''}
+        ${b.days.includes('일') ? '<span class="item-badge ib-sun">일</span>' : ''}
+        ${(b.infoImages?.length||b.infoImage) ? '<span class="item-badge ib-info">인포</span>' : ''}
+        ${b.goods?.length ? `<span class="item-badge ib-goods">${b.goods.length}굿즈</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── EDITOR ──────────────────────────────────────────────
+function selectBooth(id) {
+  if (dirty && currentBoothId) {
+    if (!confirm('저장되지 않은 변경사항이 있어요. 계속할까요?')) return;
+  }
+  currentBoothId = id;
+  renderList();
+  renderEditor();
+}
+
+function renderEditor() {
+  const booth = booths.find(b => b.id === currentBoothId);
+  if (!booth) return;
+  dirty = false;
+  updateSaveStatus();
+
+  const ed = document.getElementById('editor');
+  ed.innerHTML = `
+    <div class="editor-header">
+      <div>
+        <div class="editor-title">${booth.name}</div>
+        <div class="editor-meta">
+          <span class="spec-badge spec-${booth.spec}">${booth.spec}</span>
+          <span>${booth.displayNumber}</span>
+          <span>${booth.days.join(' · ')}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BASIC INFO -->
+    <div class="edit-section">
+      <div class="section-head">기본 정보</div>
+      <div class="field">
+        <label class="field-label">설명 (선택)</label>
+        <textarea class="field-input" id="f-desc" placeholder="서클 소개 한 줄…" rows="2">${booth.description||''}</textarea>
+      </div>
+    </div>
+
+    <!-- INFO IMAGE -->
+    <div class="edit-section">
+      <div class="section-head">인포 이미지 URL</div>
+      <div id="imgsWrap" style="margin-bottom:6px">${(booth.infoImages||(booth.infoImage?[booth.infoImage]:[])).map((url,i)=>renderAdminImgRow(url,i)).join('')}</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-secondary btn-sm" onclick="addAdminImgRow()">+ URL 추가</button>
+        <span style="font-size:11px;color:var(--text-muted)">URL 입력 시 미리보기 자동 표시</span>
+      </div>
+    </div>
+
+    <!-- TAGS -->
+    <div class="edit-section">
+      <div class="section-head">작품 태그 <span style="font-size:10px;color:var(--text-muted);font-weight:400;letter-spacing:0;text-transform:none">어떤 작품의 굿즈를 파는지</span></div>
+      <div id="tagsEditor" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+        ${(booth.tags||[]).map(t => `
+          <span class="tag-pill">
+            ${t}
+            <button onclick="removeTag(this)" style="background:none;border:none;color:var(--text-muted);cursor:pointer;margin-left:4px;font-size:12px;line-height:1">×</button>
+          </span>`).join('')}
+      </div>
+      <div style="position:relative">
+        <input type="text" id="tagInput" placeholder="작품명 검색… 또는 여러 개는 쉼표로 구분: 원신, 블루아카이브, 니케" autocomplete="off" oninput="onTagInput()" onkeydown="onTagKeydown(event)">
+        <div id="tagSuggestions" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface2);border:1px solid var(--border);border-top:none;border-radius:0 0 7px 7px;z-index:50;max-height:200px;overflow-y:auto"></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn btn-secondary btn-sm" onclick="addTagFromInput()">+ 추가 (신규 작품 등록)</button>
+        <span style="font-size:11px;color:var(--text-muted);align-self:center">↑ 목록에 없으면 직접 입력 후 클릭</span>
+      </div>
+    </div>
+
+    <!-- EXTERNAL LINKS -->
+    <div class="edit-section">
+      <div class="section-head">
+        <span>외부 링크</span>
+        <button class="btn btn-secondary btn-sm" onclick="addLinkRow()">+ 추가</button>
+      </div>
+      <div id="linksEditor">
+        ${(booth.links||[]).map((l,i) => renderLinkRow(l, i)).join('')}
+      </div>
+    </div>
+
+    <!-- GOODS -->
+    <div class="edit-section">
+      <div class="section-head">
+        <span>굿즈 목록</span>
+        <span style="font-size:10px;color:var(--text-muted)">${booth.goods?.length||0}종</span>
+      </div>
+      <div class="goods-row goods-row-header">
+        <span>상품명</span><span>종류</span><span>가격(원)</span><span></span>
+      </div>
+      <div id="goodsEditor">
+        ${(booth.goods||[]).map((g,i) => renderGoodsRow(g, i)).join('')}
+      </div>
+      <button class="add-btn" onclick="addGoodsRow()">+ 굿즈 추가</button>
+    </div>
+
+    <!-- ARTISTS -->
+    <div class="edit-section">
+      <div class="section-head">
+        <span>참여자</span>
+        <button class="btn btn-secondary btn-sm" onclick="addArtistRow()">+ 추가</button>
+      </div>
+      <div id="artistsEditor">
+        ${(booth.artists||[]).map(aid => renderArtistRow(aid)).join('')}
+      </div>
+    </div>
+
+    <!-- APPLY BTN -->
+    <div style="padding-top:8px;border-top:1px solid var(--border);margin-top:8px">
+      <button class="btn btn-primary" onclick="applyChanges()" style="width:100%">✓ 변경사항 적용 (저장은 상단 버튼)</button>
+    </div>
+  `;
+
+  // image preview
+  // 이미지 행은 renderAdminImgRow에서 인라인 처리
+
+  // 제안 박스 외부 클릭 시 닫기
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#tagInput') && !e.target.closest('#tagSuggestions')) {
+      const box = document.getElementById('tagSuggestions');
+      if (box) box.style.display = 'none';
+    }
+  }, { once: false });
+}
+
+function renderGoodsRow(g, i) {
+  return `<div class="goods-row" id="goods-row-${i}">
+    <input type="text" value="${g.name||''}" placeholder="상품명" data-g="${i}" data-f="name">
+    <input type="text" value="${g.type||'굿즈'}" placeholder="종류" data-g="${i}" data-f="type">
+    <input type="number" value="${g.price||''}" placeholder="0" data-g="${i}" data-f="price">
+    <button class="del-btn" onclick="removeGoodsRow(${i})">×</button>
+  </div>`;
+}
+
+function renderArtistRow(aid) {
+  const artist = artists.find(a => a.id === aid) || { id: aid, nickname: aid, bio:'', links:{}, tags:[],links:[] };
+  return `<div class="artist-row" id="ar-${CSS.escape(aid)}">
+    <div class="artist-row-header">
+      <div class="artist-row-title">🎨 ${artist.nickname} <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted)">@${artist.id}</span></div>
+      <button class="btn btn-danger btn-sm" onclick="removeArtist('${aid}')">제거</button>
+    </div>
+    <div class="field" style="margin-bottom:8px">
+      <label class="field-label">닉네임</label>
+      <input type="text" id="an-${aid}" value="${artist.nickname||''}" placeholder="닉네임">
+    </div>
+    <div class="field" style="margin-bottom:8px">
+      <label class="field-label">소개</label>
+      <input type="text" id="ab-${aid}" value="${artist.bio||''}" placeholder="한 줄 소개">
+    </div>
+    <div class="artist-links-grid">
+      ${SNS_PLATFORMS.map(p => `
+        <div class="link-field">
+          <label>${p.label}</label>
+          <input type="text" id="al-${aid}-${p.key}" value="${artist.links?.[p.key]||''}" placeholder="${p.placeholder}">
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── 인포 이미지 (멀티, admin) ──
+let adminImgSeq=0;
+function renderAdminImgRow(url,i){
+  return `<div style="display:grid;grid-template-columns:1fr 34px;gap:6px;margin-bottom:8px;align-items:start" id="air-${i}">
+    <div>
+      <input type="url" id="aiu-${i}" value="${url||''}" placeholder="https://…"
+        style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 12px;color:var(--text);font-family:'Noto Sans KR',sans-serif;font-size:13px;outline:none;margin-bottom:4px"
+        oninput="adminThumbImg('${i}')">
+      <div id="aith-${i}">${url?`<img src="${url}" style="max-height:70px;border-radius:6px;border:1px solid var(--border);object-fit:contain;display:block" onerror="this.style.display='none'">`:''}</div>
+    </div>
+    <button class="del-btn" style="align-self:start;margin-top:2px" onclick="removeAdminImgRow('${i}')">×</button>
+  </div>`;
+}
+function addAdminImgRow(){
+  const idx=`new-${adminImgSeq++}`;
+  document.getElementById('imgsWrap').insertAdjacentHTML('beforeend',renderAdminImgRow('',idx));
+}
+function removeAdminImgRow(i){document.getElementById(`air-${i}`)?.remove();}
+function adminThumbImg(i){
+  const url=document.getElementById(`aiu-${i}`)?.value?.trim();
+  const wrap=document.getElementById(`aith-${i}`); if(!wrap) return;
+  wrap.innerHTML=url?`<img src="${url}" style="max-height:70px;border-radius:6px;border:1px solid var(--border);object-fit:contain;display:block" onerror="this.style.display='none'">`:'';
+}
+function getAdminImagesFromEditor(){
+  return[...document.querySelectorAll('[id^="air-"]')].map(row=>{
+    const i=row.id.replace('air-','');
+    return document.getElementById(`aiu-${i}`)?.value?.trim()||'';
+  }).filter(Boolean);
+}
+
+// ─── TAGS (작품명) — works.json 연동 ────────────────────
+let worksCache = [];
+
+async function loadWorks() {
+  try {
+    const url = API_MODE ? '/api/works' : 'data/works.json';
+    worksCache = await fetch(url).then(r => r.json());
+  } catch(e) { worksCache = []; }
+}
+
+function onTagInput() {
+  const raw = document.getElementById('tagInput').value;
+  const box = document.getElementById('tagSuggestions');
+
+  // 쉼표가 포함된 경우 → 자동완성 숨기고 bulk 모드 안내
+  if (raw.includes(',')) {
+    box.style.display = 'none';
+    return;
+  }
+
+  const q = raw.trim().toLowerCase();
+  if (!q) { box.style.display = 'none'; return; }
+
+  const current = getTagsFromEditor();
+  const matches = worksCache.filter(w =>
+    !current.includes(w.name) && (
+      w.name.toLowerCase().includes(q) ||
+      (w.aliases||[]).some(a => a.toLowerCase().includes(q))
+    )
+  ).slice(0, 8);
+
+  if (!matches.length) { box.style.display = 'none'; return; }
+
+  box.style.display = 'block';
+  box.innerHTML = matches.map(w => `
+    <div onclick="selectWork('${w.name.replace(/'/g,"\\'")}',this)"
+      style="padding:9px 14px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;transition:background 0.1s"
+      onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background=''">
+      <span>${w.name}</span>
+      <span style="font-size:10px;color:var(--text-muted)">${(w.aliases||[]).join(', ')}</span>
+    </div>
+  `).join('');
+}
+
+function onTagKeydown(e) {
+  if (e.key === 'Enter') { e.preventDefault(); addTagFromInput(); }
+  if (e.key === 'Escape') document.getElementById('tagSuggestions').style.display = 'none';
+}
+
+function selectWork(name) {
+  document.getElementById('tagInput').value = '';
+  document.getElementById('tagSuggestions').style.display = 'none';
+  _insertTag(name);
+}
+
+async function addTagFromInput() {
+  const input = document.getElementById('tagInput');
+  const raw = input.value;
+  if (!raw.trim()) return;
+
+  input.value = '';
+  document.getElementById('tagSuggestions').style.display = 'none';
+
+  // 쉼표로 분리 → 복수 태그 처리
+  const tags = raw.split(',').map(s => s.trim()).filter(Boolean);
+
+  for (const tag of tags) {
+    // works.json에 없으면 자동 등록
+    const exists = worksCache.some(w => w.name === tag || (w.aliases||[]).includes(tag));
+    if (!exists && API_MODE) {
+      const id = tag.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_가-힣]/g,'');
+      try {
+        await fetch('/api/works', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name: tag, aliases: [], category: 'other' })
+        });
+        worksCache.push({ id, name: tag, aliases: [], category: 'other' });
+      } catch(e) {}
+    }
+    _insertTag(tag);
+  }
+
+  if (tags.length > 1) showToast(`${tags.length}개 태그 추가됨`);
+}
+
+function _insertTag(tag) {
+  if (getTagsFromEditor().includes(tag)) return; // 중복 방지
+  const container = document.getElementById('tagsEditor');
+  const span = document.createElement('span');
+  span.className = 'tag-pill';
+  span.innerHTML = `${tag}<button onclick="removeTag(this)" style="background:none;border:none;color:var(--text-muted);cursor:pointer;margin-left:4px;font-size:12px;line-height:1">×</button>`;
+  container.appendChild(span);
+  markDirty();
+}
+
+function removeTag(btn) {
+  btn.parentElement.remove();
+  markDirty();
+}
+
+function getTagsFromEditor() {
+  return [...document.querySelectorAll('.tag-pill')].map(el => el.childNodes[0].textContent.trim()).filter(Boolean);
+}
+
+// ─── EXTERNAL LINKS ──────────────────────────────────────
+const LINK_TYPE_OPTIONS = [
+  { value:'payment',   label:'💳 결제 페이지 (위치폼 등)' },
+  { value:'official',  label:'🎪 공식 홍보 페이지' },
+  { value:'community', label:'📢 커뮤니티 게시글' },
+  { value:'twitter',   label:'🐦 Twitter 게시글' },
+  { value:'other',     label:'🔗 기타 링크' },
+];
+
+let linkCount = 0;
+function renderLinkRow(link, i) {
+  const idx = `link-${i}`;
+  return `<div class="link-row" id="${idx}">
+    <div class="link-row-top">
+      <select class="link-type-select" id="${idx}-type">
+        ${LINK_TYPE_OPTIONS.map(o => `<option value="${o.value}" ${link.type===o.value?'selected':''}>${o.label}</option>`).join('')}
+      </select>
+      <input type="text" id="${idx}-label" value="${link.label||''}" placeholder="표시 이름 (비우면 자동)">
+      <button class="del-btn" onclick="removeLinkRow('${idx}')">×</button>
+    </div>
+    <div class="link-row-bottom">
+      <input type="url" id="${idx}-url" value="${link.url||''}" placeholder="https://…">
+    </div>
+  </div>`;
+}
+
+function addLinkRow() {
+  const idx = `link-new-${linkCount++}`;
+  const container = document.getElementById('linksEditor');
+  const div = document.createElement('div');
+  div.innerHTML = renderLinkRow({ type:'payment', label:'', url:'' }, `new-${linkCount}`);
+  container.appendChild(div.firstElementChild);
+  markDirty();
+}
+
+function removeLinkRow(idx) {
+  document.getElementById(idx)?.remove();
+  markDirty();
+}
+
+function getLinksFromEditor() {
+  return [...document.querySelectorAll('.link-row')].map(row => {
+    const id = row.id;
+    const url = document.getElementById(`${id}-url`)?.value?.trim();
+    if (!url) return null;
+    return {
+      type: document.getElementById(`${id}-type`)?.value || 'other',
+      label: document.getElementById(`${id}-label`)?.value?.trim() || '',
+      url
+    };
+  }).filter(Boolean);
+}
+
+// ─── GOODS ───────────────────────────────────────────────
+let goodsCount = 0;
+function addGoodsRow() {
+  const booth = booths.find(b => b.id === currentBoothId);
+  const idx = (booth?.goods?.length || 0) + goodsCount++;
+  const container = document.getElementById('goodsEditor');
+  const div = document.createElement('div');
+  div.innerHTML = renderGoodsRow({ name:'', type:'굿즈', price:0 }, `new-${idx}`);
+  container.appendChild(div.firstElementChild);
+  markDirty();
+}
+
+function removeGoodsRow(i) {
+  const el = document.getElementById(`goods-row-${i}`);
+  if (el) el.remove();
+  markDirty();
+}
+
+function getGoodsFromEditor() {
+  const rows = document.querySelectorAll('[data-f="name"]');
+  const goods = [];
+  rows.forEach(nameInput => {
+    const gi = nameInput.dataset.g;
+    const typeInput = document.querySelector(`[data-g="${gi}"][data-f="type"]`);
+    const priceInput = document.querySelector(`[data-g="${gi}"][data-f="price"]`);
+    const name = nameInput.value.trim();
+    if (!name) return;
+    goods.push({
+      name,
+      type: typeInput?.value || '굿즈',
+      price: parseInt(priceInput?.value || '0') || 0
+    });
+  });
+  return goods;
+}
+
+// ─── ARTISTS ─────────────────────────────────────────────
+function addArtistRow() {
+  const id = prompt('참여자 id를 입력하세요 (트위터 아이디 등):');
+  if (!id) return;
+  const trimmed = id.replace('@','').trim();
+  if (!artists.find(a => a.id === trimmed)) {
+    artists.push({ id: trimmed, nickname: trimmed, bio:'', tags:[],links:[], links:{}, events:[] });
+  }
+  const booth = booths.find(b => b.id === currentBoothId);
+  if (!booth.artists) booth.artists = [];
+  if (!booth.artists.includes(trimmed)) booth.artists.push(trimmed);
+  const container = document.getElementById('artistsEditor');
+  const div = document.createElement('div');
+  div.innerHTML = renderArtistRow(trimmed);
+  container.appendChild(div.firstElementChild);
+  markDirty();
+}
+
+function removeArtist(aid) {
+  const el = document.getElementById(`ar-${CSS.escape(aid)}`);
+  if (el) el.remove();
+  markDirty();
+}
+
+function getArtistsFromEditor() {
+  return [...document.querySelectorAll('.artist-row')].map(row => {
+    const aid = row.id.replace('ar-','');
+    const nickname = document.getElementById(`an-${aid}`)?.value || aid;
+    const bio = document.getElementById(`ab-${aid}`)?.value || '';
+    const links = {};
+    SNS_PLATFORMS.forEach(p => {
+      const val = document.getElementById(`al-${aid}-${p.key}`)?.value?.trim();
+      if (val) links[p.key] = buildSnsUrl(p.key, val);
+    });
+    return { id: aid, nickname, bio, links };
+  });
+}
+
+function buildSnsUrl(platform, val) {
+  if (val.startsWith('http')) return val;
+  const handle = val.replace('@','');
+  const base = { twitter:'https://twitter.com/', pixiv:'https://pixiv.net/users/', instagram:'https://instagram.com/', youtube:'https://youtube.com/@', bluesky:'https://bsky.app/profile/' };
+  return base[platform] ? base[platform] + handle : val;
+}
+
+// ─── APPLY / SAVE ─────────────────────────────────────────
+async function applyChanges() {
+  const booth = booths.find(b => b.id === currentBoothId);
+  if (!booth) return;
+
+  booth.description = document.getElementById('f-desc')?.value || '';
+  booth.infoImages  = getAdminImagesFromEditor();
+  booth.tags        = getTagsFromEditor();
+  booth.links       = getLinksFromEditor();
+  booth.goods       = getGoodsFromEditor();
+
+  const updatedArtists = getArtistsFromEditor();
+  booth.artists = updatedArtists.map(a => a.id);
+
+  updatedArtists.forEach(ua => {
+    const existing = artists.find(a => a.id === ua.id);
+    if (existing) {
+      Object.assign(existing, ua);
+      if (!existing.events?.some(e => e.booth === currentBoothId)) {
+        if (!existing.events) existing.events = [];
+        existing.events.push({ name:'코믹월드 331 부산', booth: currentBoothId, days: booth.days });
+      }
+    } else {
+      artists.push({ ...ua, tags:[], events:[{ name:'코믹월드 331 부산', booth: currentBoothId, days: booth.days }], avatar:'' });
+    }
+  });
+
+  if (API_MODE) {
+    // ── API 모드: 즉시 서버에 저장 ──
+    try {
+      const [br, ar] = await Promise.all([
+        fetch(`/api/booths/${booth.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(booth)
+        }),
+        ...updatedArtists.map(ua =>
+          fetch(`/api/artists/${ua.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(ua)
+          })
+        )
+      ]);
+      if (!br.ok) throw new Error(await br.text());
+      dirty = false;
+      updateSaveStatus(`저장됨 ✓  ${new Date().toLocaleTimeString()}`);
+      showToast('서버에 저장됐어요!');
+    } catch(e) {
+      showToast('저장 실패: ' + e.message, 'error');
+      return;
+    }
+  } else {
+    // ── 정적 모드: 메모리만 업데이트, 내보내기 안내 ──
+    dirty = false;
+    updateSaveStatus('적용 완료 ✓ — 상단 "JSON 내보내기"로 파일 저장하세요');
+    showToast('변경사항 적용됨 (아직 파일엔 미저장)');
+  }
+  renderList();
+}
+
+function markDirty() {
+  dirty = true;
+  updateSaveStatus('미저장 변경사항 있음');
+}
+
+function updateSaveStatus(msg) {
+  const el = document.getElementById('saveStatus');
+  if (msg) { el.innerHTML = `<span class="unsaved-dot"></span> ${msg}`; return; }
+  if (!currentBoothId) { el.innerHTML = `<span style="color:var(--text-muted)">부스를 선택해주세요</span>`; return; }
+  el.innerHTML = dirty
+    ? `<span class="unsaved-dot"></span> 미저장 변경사항 있음`
+    : `<span style="color:var(--green)">● ${currentBoothId} 편집 중</span>`;
+}
+
+function saveAll() {
+  if (currentBoothId && dirty) {
+    if (!confirm('현재 편집 중인 변경사항을 먼저 적용하고 저장할까요?')) return;
+    applyChanges();
+    return;
+  }
+  if (API_MODE) {
+    showToast('모든 변경사항은 이미 서버에 저장되어 있어요 ✓');
+  } else {
+    exportAll();
+  }
+}
+
+// ─── EXPORT ──────────────────────────────────────────────
+function exportAll() {
+  exportMode = 'booths';
+  document.getElementById('exportPre').textContent = JSON.stringify(booths, null, 2);
+  const modal = document.getElementById('exportModal');
+  modal.style.display = 'flex';
+  document.querySelectorAll('.export-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+}
+
+function switchExport(mode, btn) {
+  exportMode = mode;
+  document.querySelectorAll('.export-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('exportPre').textContent = mode === 'booths'
+    ? JSON.stringify(booths, null, 2)
+    : JSON.stringify(artists, null, 2);
+}
+
+function closeExport() { document.getElementById('exportModal').style.display = 'none'; }
+
+function copyExport() {
+  const text = document.getElementById('exportPre').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('복사됐어요!'));
+}
+
+function downloadExport() {
+  const text = document.getElementById('exportPre').textContent;
+  const fname = exportMode === 'booths' ? 'booths.json' : 'artists.json';
+  const blob = new Blob([text], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+  showToast(`${fname} 저장됨!`);
+}
+
+// ─── IMPORT ZONE (JSON paste) ────────────────────────────
+function renderImportZone() {
+  if (booths.length) return; // already loaded
+  const ed = document.getElementById('editor');
+  ed.innerHTML = `
+    <div style="max-width:600px;margin:0 auto;padding-top:40px">
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">booths.json 붙여넣기</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">로컬서버 없이도 JSON을 직접 붙여넣어 편집할 수 있어요</div>
+      <textarea id="jsonPaste" style="width:100%;height:200px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;resize:vertical" placeholder='[{"id":"ba-01","name":"파란나비",...}]'></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="loadFromPaste()">불러오기</button>
+        <button class="btn btn-secondary" onclick="loadExample()">예시 데이터로 시작</button>
+      </div>
+    </div>`;
+}
+
+function loadFromPaste() {
+  try {
+    booths = JSON.parse(document.getElementById('jsonPaste').value);
+    renderList();
+    document.getElementById('editor').innerHTML = `<div class="editor-empty"><div class="icon">✅</div><div>${booths.length}개 부스 로드됨 — 좌측에서 선택하세요</div></div>`;
+  } catch(e) { showToast('JSON 형식 오류: ' + e.message, 'error'); }
+}
+
+function loadExample() {
+  booths = [{ id:'example-01', name:'예시 서클', numbers:['EX_01'], displayNumber:'EX_01', spec:'전문', days:['토','일'], tags:[],links:[], description:'', infoImages:[], artists:[], goods:[] }];
+  renderList();
+  selectBooth('example-01');
+}
+
+// ─── TOAST ───────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type === 'error' ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+</script>
+</body>
+</html>

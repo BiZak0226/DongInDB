@@ -1,0 +1,16 @@
+{
+  "name": "comicworld-331-busan",
+  "version": "1.0.0",
+  "description": "코믹월드 331 부산 부스 인포 모음 사이트",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

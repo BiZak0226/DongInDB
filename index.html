@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>코믹월드 331 부산 — 부스 인포 모음</title>
+<meta name="description" content="코믹월드 331회 부산 행사 부스 인포 이미지, 굿즈, 참여자 정보를 모아두는 팬메이드 비공식 사이트입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d0d0f;--surface:#16161a;--surface2:#1e1e24;--border:#2a2a35;--accent:#e8ff47;--accent2:#ff6b9d;--text:#e8e8f0;--text-muted:#7a7a90;--green:#34d399;--radius:10px;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+  header{border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;background:rgba(13,13,15,0.92);backdrop-filter:blur(12px);z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent);text-decoration:none;}
+  .logo span{color:var(--text-muted);font-size:13px;font-family:'Noto Sans KR',sans-serif;font-weight:300;letter-spacing:0;margin-left:8px;}
+  nav{display:flex;gap:4px;align-items:center;}
+  nav a{color:var(--text-muted);text-decoration:none;font-size:13px;padding:6px 12px;border-radius:6px;transition:all 0.15s;}
+  nav a:hover{background:var(--surface2);color:var(--text);}
+  nav a.active{background:var(--surface2);color:var(--accent);}
+  main{flex:1;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--radius);font-family:'Noto Sans KR',sans-serif;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.15s;}
+  .btn-primary{background:var(--accent);color:#000;}
+  .btn-primary:hover{opacity:0.85;transform:translateY(-1px);}
+  .btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text);}
+  .btn-secondary:hover{border-color:var(--accent);transform:translateY(-1px);}
+
+  /* HERO */
+  .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 60px;text-align:center;position:relative;overflow:hidden;min-height:calc(100vh - 56px - 60px);}
+  .hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:0.25;pointer-events:none;}
+  .hero::after{content:'';position:absolute;width:700px;height:400px;background:radial-gradient(ellipse,rgba(232,255,71,0.07) 0%,transparent 65%);top:40%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+  .hero-inner{position:relative;z-index:1;max-width:680px;}
+  .hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(232,255,71,0.3);background:rgba(232,255,71,0.06);display:inline-block;padding:5px 14px;border-radius:20px;margin-bottom:24px;}
+  .hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,9vw,110px);letter-spacing:4px;line-height:0.92;margin-bottom:20px;}
+  .hero-title em{color:var(--accent);font-style:normal;}
+  .hero-title .line2{font-size:clamp(28px,4vw,52px);color:var(--text-muted);}
+  .hero-desc{font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:36px;max-width:460px;margin-left:auto;margin-right:auto;}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+  /* EVENT BANNER */
+  .section{padding:0 24px;max-width:900px;margin:0 auto;width:100%;}
+  .section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px;display:block;}
+  .event-wrap{margin-bottom:60px;}
+  .event-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;display:flex;align-items:center;gap:20px;text-decoration:none;color:inherit;transition:all 0.18s;position:relative;overflow:hidden;}
+  .event-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+  .event-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 32px rgba(232,255,71,0.07);}
+  .event-badge{font-size:10px;padding:3px 9px;border-radius:10px;background:rgba(232,255,71,0.15);color:var(--accent);font-weight:700;letter-spacing:1px;}
+  .event-name{font-size:18px;font-weight:700;margin-top:6px;margin-bottom:4px;}
+  .event-metas{display:flex;gap:16px;flex-wrap:wrap;}
+  .event-meta{font-size:12px;color:var(--text-muted);}
+  .event-meta strong{color:var(--text);}
+  .event-arrow{color:var(--text-muted);font-size:20px;margin-left:auto;flex-shrink:0;}
+
+  /* STATS */
+  .stats-wrap{margin-bottom:60px;}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;}
+  .stat-num{font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1;color:var(--accent);margin-bottom:3px;}
+  .stat-unit{font-size:12px;color:var(--text-muted);}
+
+  /* QUICK LINKS */
+  .links-wrap{margin-bottom:60px;}
+  .links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+  .link-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 20px 20px 20px;text-decoration:none;color:inherit;transition:all 0.18s;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;}
+  .link-card::after{content:'→';position:absolute;right:16px;bottom:18px;color:var(--border);font-size:16px;transition:all 0.15s;}
+  .link-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 24px rgba(232,255,71,0.05);}
+  .link-card:hover::after{color:var(--accent);}
+  .link-icon{font-size:22px;margin-bottom:4px;}
+  .link-name{font-size:15px;font-weight:700;}
+  .link-desc{font-size:12px;color:var(--text-muted);line-height:1.5;padding-right:20px;}
+
+  /* ADMIN */
+  .admin-wrap{margin-bottom:60px;}
+  .admin-divider{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .admin-line{flex:1;height:1px;background:var(--border);}
+  .admin-text{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);white-space:nowrap;}
+  .admin-links{display:flex;gap:8px;flex-wrap:wrap;}
+  .admin-link{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);text-decoration:none;font-size:12px;transition:all 0.15s;}
+  .admin-link:hover{border-color:var(--accent);color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+  <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">팬메이드 비공식 인포 모음</div>
+      <h1 class="hero-title">
+        <em>부스</em><br>
+        <span class="line2">인포 모음</span>
+      </h1>
+      <p class="hero-desc">
+        코믹월드 331회 부산 행사 참여 서클의<br>
+        인포 이미지, 판매 굿즈, 참여자 정보를<br>한 곳에서 확인하세요.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="booths.html">부스 목록 →</a>
+        <a class="btn btn-secondary" href="map.html">배치도</a>
+      </div>
+    </div>
+  </section>
+
+  <div style="padding:0 0 80px">
+    <!-- 현재 행사 -->
+    <div class="section event-wrap">
+      <span class="section-label">현재 행사</span>
+      <div id="eventBanner"><div style="height:80px;background:var(--surface);border:1px solid var(--border);border-radius:14px;animation:none"></div></div>
+    </div>
+
+    <!-- 통계 -->
+    <div class="section stats-wrap">
+      <span class="section-label">행사 현황</span>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-unit">전체 부스</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-info">—</div><div class="stat-unit">인포 등록</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-tags">—</div><div class="stat-unit">태그 등록</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-links">—</div><div class="stat-unit">링크 등록</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-artists">—</div><div class="stat-unit">참여자</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-works">—</div><div class="stat-unit">작품 태그</div></div>
+      </div>
+    </div>
+
+    <!-- 빠른 이동 -->
+    <div class="section links-wrap">
+      <span class="section-label">빠른 이동</span>
+      <div class="links-grid">
+        <a class="link-card" href="booths.html">
+          <div class="link-icon">🎪</div>
+          <div class="link-name">부스 목록</div>
+          <div class="link-desc">검색 · 스펙별 · 날짜별 필터링</div>
+        </a>
+        <a class="link-card" href="map.html">
+          <div class="link-icon">🗺</div>
+          <div class="link-name">배치도</div>
+          <div class="link-desc">클릭으로 부스 정보 바로 확인</div>
+        </a>
+        <a class="link-card" href="artists.html">
+          <div class="link-icon">🎨</div>
+          <div class="link-name">참여자</div>
+          <div class="link-desc">작가 정보 · SNS 링크</div>
+        </a>
+        <a class="link-card" href="events.html">
+          <div class="link-icon">📅</div>
+          <div class="link-name">행사 목록</div>
+          <div class="link-desc">과거 · 예정 행사 기록</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- 관리자 도구 -->
+    <div class="section admin-wrap">
+      <div class="admin-divider">
+        <div class="admin-line"></div>
+        <div class="admin-text">관리자 도구</div>
+        <div class="admin-line"></div>
+      </div>
+      <div class="admin-links">
+        <a class="admin-link" href="admin.html">✏️ 편집 패널</a>
+        <a class="admin-link" href="data-viewer.html">📊 데이터 열람</a>
+        <a class="admin-link" href="converter.html">🔄 변환기</a>
+        <a class="admin-link" href="about.html">ℹ️ 사이트 소개</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="nav.js"></script>
+<script>
+async function loadStats() {
+  try {
+    const [br,ar,wr,er] = await Promise.all([
+      fetch('data/booths.json').then(r=>r.json()),
+      fetch('data/artists.json').then(r=>r.json()),
+      fetch('data/works.json').then(r=>r.json()),
+      fetch('data/events.json').then(r=>r.json()),
+    ]);
+    document.getElementById('s-total').textContent   = br.length;
+    document.getElementById('s-info').textContent    = br.filter(b=>b.infoImages?.length||b.infoImage).length;
+    document.getElementById('s-tags').textContent    = br.filter(b=>b.tags?.length).length;
+    document.getElementById('s-links').textContent   = br.filter(b=>b.links?.length).length;
+    document.getElementById('s-artists').textContent = ar.length;
+    document.getElementById('s-works').textContent   = wr.length;
+    const active = er.find(e=>e.active)||er[0];
+    if(active){
+      const dates = Array.isArray(active.dates)?active.dates.join(' · '):(active.dates||'');
+      document.getElementById('eventBanner').innerHTML=`
+        <a class="event-card" href="events.html">
+          <div style="flex:1">
+            <span class="event-badge">● ACTIVE</span>
+            <div class="event-name">${active.name}</div>
+            <div class="event-metas">
+              ${active.episode?`<span class="event-meta">🔢 <strong>${active.episode}회</strong></span>`:''}
+              ${active.city?`<span class="event-meta">📍 <strong>${active.city}</strong></span>`:''}
+              ${active.venue?`<span class="event-meta">🏛 ${active.venue}</span>`:''}
+              ${dates?`<span class="event-meta">📅 ${dates}</span>`:''}
+              <span class="event-meta">🎪 <strong>${br.length}개 부스</strong></span>
+            </div>
+          </div>
+          <span class="event-arrow">→</span>
+        </a>`;
+    }
+  } catch(e){console.warn(e);}
+}
+loadStats();
+</script>
+</body>
+</html>

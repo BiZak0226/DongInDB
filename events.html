@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>행사 목록 — 부스 인포</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; }
+  .page-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+  .page-title { font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 2px; margin-bottom: 6px; }
+  .page-title em { color: var(--accent); font-style: normal; }
+  .page-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 36px; }
+
+  /* EVENT CARDS */
+  .events-grid { display: grid; gap: 14px; }
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .event-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--type-color, var(--accent));
+    transform: scaleY(0);
+    transition: transform 0.18s;
+  }
+  .event-card:hover { border-color: var(--type-color, var(--accent)); transform: translateX(3px); }
+  .event-card:hover::before { transform: scaleY(1); }
+  .event-card.active-event { border-color: rgba(232,255,71,0.3); }
+  .event-card.active-event::before { transform: scaleY(1); }
+
+  .event-id   { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 6px; }
+  .event-name { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .event-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .event-meta-item { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+  .event-meta-item strong { color: var(--text); }
+  .event-badges { display: flex; gap: 6px; flex-direction: column; align-items: flex-end; }
+  .active-badge { font-size: 11px; padding: 4px 12px; border-radius: 5px; background: rgba(232,255,71,0.15); color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .type-badge { font-size: 11px; padding: 4px 12px; border-radius: 5px; font-weight: 500; white-space: nowrap; }
+  .type-comicworld { background: rgba(96,165,250,0.12); color: var(--blue); }
+  .type-comiket    { background: rgba(255,107,157,0.12); color: var(--accent2); }
+  .type-other      { background: rgba(100,116,139,0.12); color: #94a3b8; }
+
+  /* ADD FORM */
+  .add-section { margin-top: 40px; }
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .form-field label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 5px; font-family: 'DM Mono', monospace; letter-spacing: 1px; }
+
+  .id-preview { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); margin-top: 6px; min-height: 16px; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--text-muted); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">부스 인포</a>
+  <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="container">
+  <p class="page-label">Event List</p>
+  <h1 class="page-title">행사 <em>목록</em></h1>
+  <p class="page-sub">등록된 동인 행사 목록입니다. 행사를 선택하면 해당 행사의 부스 목록으로 이동합니다.</p>
+
+  <div id="eventsGrid" class="events-grid">
+    <div style="color:var(--text-muted);font-size:13px">로딩 중…</div>
+  </div>
+
+  <!-- 행사 추가 (API 모드만) -->
+  <div class="add-section" id="addSection" style="display:none">
+    <div class="section-title">행사 추가</div>
+    <div class="add-form">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>행사명 *</label>
+          <input type="text" id="e-name" placeholder="코믹월드 332회 부산" oninput="previewId()">
+        </div>
+        <div class="form-field">
+          <label>종류</label>
+          <select id="e-type">
+            <option value="comicworld">코믹월드</option>
+            <option value="comiket">코미케</option>
+            <option value="other">기타</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>회차</label>
+          <input type="number" id="e-episode" placeholder="332">
+        </div>
+        <div class="form-field">
+          <label>개최지</label>
+          <input type="text" id="e-city" placeholder="부산">
+        </div>
+        <div class="form-field">
+          <label>행사장</label>
+          <input type="text" id="e-venue" placeholder="BEXCO 제1전시장">
+        </div>
+        <div class="form-field">
+          <label>날짜</label>
+          <input type="text" id="e-dates" placeholder="2025-05-24, 2025-05-25">
+        </div>
+      </div>
+      <div class="id-preview" id="idPreview"></div>
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="addEvent()">+ 행사 추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let API_MODE = false;
+const TYPE_COLOR = { comicworld: '#60a5fa', comiket: '#ff6b9d', other: '#94a3b8' };
+
+async function init() {
+  try {
+    const r = await fetch('/api/health', { signal: AbortSignal.timeout(800) });
+    API_MODE = r.ok;
+  } catch(e) {}
+
+  if (API_MODE) document.getElementById('addSection').style.display = 'block';
+  await loadEvents();
+}
+
+async function loadEvents() {
+  const events = await fetch(API_MODE ? '/api/events' : 'data/events.json')
+    .then(r => r.json()).catch(() => []);
+  renderEvents(events);
+}
+
+function renderEvents(events) {
+  const grid = document.getElementById('eventsGrid');
+  if (!events.length) {
+    grid.innerHTML = `<div class="empty-state"><span class="icon">📅</span>등록된 행사가 없어요</div>`;
+    return;
+  }
+
+  // 최신순 정렬
+  const sorted = [...events].sort((a, b) => (b.episode||0) - (a.episode||0));
+
+  grid.innerHTML = sorted.map(ev => {
+    const color = TYPE_COLOR[ev.type] || TYPE_COLOR.other;
+    const typeLabel = { comicworld:'코믹월드', comiket:'코미케', other:'기타' }[ev.type] || ev.type;
+    const datesStr = Array.isArray(ev.dates) ? ev.dates.join(' · ') : (ev.dates || '—');
+    const href = ev.active ? `index.html` : '#';
+
+    return `<a class="event-card ${ev.active ? 'active-event' : ''}" href="${href}" style="--type-color:${color}">
+      <div>
+        <div class="event-id"># ${ev.id}</div>
+        <div class="event-name">${ev.name}</div>
+        <div class="event-meta">
+          ${ev.episode ? `<span class="event-meta-item">🔢 <strong>${ev.episode}회</strong></span>` : ''}
+          ${ev.city    ? `<span class="event-meta-item">📍 <strong>${ev.city}</strong></span>` : ''}
+          ${ev.venue   ? `<span class="event-meta-item">🏛 ${ev.venue}</span>` : ''}
+          ${datesStr   ? `<span class="event-meta-item">📅 ${datesStr}</span>` : ''}
+        </div>
+      </div>
+      <div class="event-badges">
+        ${ev.active ? `<span class="active-badge">현재 행사</span>` : ''}
+        <span class="type-badge type-${ev.type}">${typeLabel}</span>
+      </div>
+    </a>`;
+  }).join('');
+}
+
+function previewId() {
+  const name    = document.getElementById('e-name').value.trim();
+  const type    = document.getElementById('e-type').value;
+  const episode = document.getElementById('e-episode').value.trim();
+  const city    = document.getElementById('e-city').value.trim();
+
+  if (!name) { document.getElementById('idPreview').textContent = ''; return; }
+
+  const typePrefix = { comicworld:'cw', comiket:'ck', other:'ev' }[type] || 'ev';
+  const ep   = episode ? `_${episode}` : '';
+  const city2 = city ? `_${city.slice(0,2)}` : '';
+  const id = `${typePrefix}${ep}${city2}`;
+  document.getElementById('idPreview').textContent = `ID: ${id}`;
+}
+
+async function addEvent() {
+  const name    = document.getElementById('e-name').value.trim();
+  const type    = document.getElementById('e-type').value;
+  const episode = parseInt(document.getElementById('e-episode').value) || null;
+  const city    = document.getElementById('e-city').value.trim();
+  const venue   = document.getElementById('e-venue').value.trim();
+  const datesRaw= document.getElementById('e-dates').value.trim();
+  const dates   = datesRaw ? datesRaw.split(',').map(s=>s.trim()) : [];
+
+  if (!name) { showToast('행사명을 입력해주세요', 'error'); return; }
+
+  const typePrefix = { comicworld:'cw', comiket:'ck', other:'ev' }[type] || 'ev';
+  const id = `${typePrefix}${episode?`_${episode}`:''}${city?`_${city.slice(0,2)}`:''}`;
+
+  const res = await fetch('/api/events', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, name, type, episode, city, venue, dates, active: false })
+  });
+  if (!res.ok) { const e = await res.json(); showToast(e.error, 'error'); return; }
+
+  ['e-name','e-episode','e-city','e-venue','e-dates'].forEach(i => document.getElementById(i).value='');
+  document.getElementById('idPreview').textContent = '';
+  await loadEvents();
+  showToast(`"${name}" 추가됨!`);
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast${type==='error'?' error':''}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+</script>
+</body>
+</html>

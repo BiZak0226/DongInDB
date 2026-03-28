@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>배치도 — CW331 부산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0d0f;--surface:#16161a;--surface2:#1e1e24;
+    --border:#2a2a35;--accent:#e8ff47;--accent2:#ff6b9d;
+    --text:#e8e8f0;--text-muted:#7a7a90;--radius:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+  header{border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;flex-shrink:0;background:rgba(13,13,15,0.92);backdrop-filter:blur(12px);z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent);text-decoration:none;}
+  .logo span{color:var(--text-muted);font-size:13px;font-family:'Noto Sans KR',sans-serif;font-weight:300;letter-spacing:0;margin-left:8px;}
+  nav{display:flex;gap:4px;}
+  nav a{color:var(--text-muted);text-decoration:none;font-size:13px;padding:6px 14px;border-radius:6px;transition:all 0.15s;}
+  nav a:hover,nav a.active{background:var(--surface2);color:var(--text);}
+  nav a.active{color:var(--accent);}
+
+  /* MAIN LAYOUT */
+  .main{display:flex;flex:1;overflow:hidden;}
+
+  /* MAP AREA */
+  .map-area{flex:1;overflow:hidden;position:relative;background:var(--bg);}
+  .map-hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(22,22,26,0.9);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:12px;color:var(--text-muted);z-index:10;pointer-events:none;font-family:'DM Mono',monospace;}
+  #mapCanvas{cursor:grab;display:block;}
+  #mapCanvas:active{cursor:grabbing;}
+
+  /* SIDEBAR */
+  .sidebar{width:320px;border-left:1px solid var(--border);background:var(--surface);overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column;}
+  .sidebar-header{padding:20px;border-bottom:1px solid var(--border);flex-shrink:0;}
+  .sidebar-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+  .sidebar-title{font-size:15px;font-weight:700;}
+  .booth-detail{padding:20px;flex:1;}
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);text-align:center;gap:12px;}
+  .empty-state .icon{font-size:36px;}
+  .empty-state p{font-size:13px;line-height:1.6;}
+
+  .detail-number{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:6px;}
+  .detail-name{font-size:20px;font-weight:700;margin-bottom:6px;}
+  .detail-desc{font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:14px;}
+  .genre-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+  .genre-tag{font-size:10px;font-weight:500;padding:3px 9px;border-radius:4px;}
+  .tag-chip{font-size:10px;padding:3px 9px;border-radius:4px;background:rgba(96,165,250,0.12);border:1px solid rgba(96,165,250,0.2);color:#93c5fd;}
+  .g-BL{background:rgba(124,58,237,0.2);color:#a78bfa;}
+  .g-GL{background:rgba(219,39,119,0.2);color:#f472b6;}
+  .g-오리지널{background:rgba(8,145,178,0.2);color:#38bdf8;}
+  .g-팬아트{background:rgba(217,119,6,0.2);color:#fbbf24;}
+  .g-판타지{background:rgba(5,150,105,0.2);color:#34d399;}
+  .g-현대물{background:rgba(220,38,38,0.2);color:#f87171;}
+  .g-일반{background:rgba(100,116,139,0.2);color:#94a3b8;}
+  .day-badges{display:flex;gap:6px;margin-bottom:14px;}
+  .day-badge{font-size:11px;padding:4px 12px;border-radius:5px;font-weight:500;}
+  .day1{background:rgba(232,255,71,0.15);color:var(--accent);}
+  .day2{background:rgba(255,107,157,0.15);color:var(--accent2);}
+  .goods-list{margin-bottom:16px;}
+  .goods-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;}
+  .goods-item:last-child{border-bottom:none;}
+  .goods-price{font-family:'DM Mono',monospace;color:var(--text-muted);}
+  .detail-link{display:block;width:100%;padding:12px;background:var(--accent);color:#000;text-align:center;border-radius:var(--radius);text-decoration:none;font-weight:700;font-size:13px;transition:opacity 0.15s;margin-top:8px;}
+  .detail-link:hover{opacity:0.85;}
+
+  /* DAY FILTER ON MAP */
+  .map-controls{position:absolute;top:16px;left:16px;display:flex;gap:8px;z-index:10;}
+  .map-filter-btn{background:rgba(22,22,26,0.9);border:1px solid var(--border);border-radius:20px;padding:7px 16px;color:var(--text-muted);font-family:'Noto Sans KR',sans-serif;font-size:12px;cursor:pointer;transition:all 0.15s;}
+  .map-filter-btn:hover{border-color:var(--accent);color:var(--text);}
+  .map-filter-btn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+    <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="main">
+  <div class="map-area">
+    <div class="map-controls">
+      <button class="map-filter-btn active" data-filter="all">전체</button>
+      <button class="map-filter-btn" data-filter="토">토요일</button>
+      <button class="map-filter-btn" data-filter="일">일요일</button>
+    </div>
+    <canvas id="mapCanvas"></canvas>
+    <div class="map-hint">스크롤로 확대/축소 · 드래그로 이동 · 부스를 클릭하세요</div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-label">선택된 부스</div>
+      <div class="sidebar-title" id="sidebarTitle">부스를 선택하세요</div>
+    </div>
+    <div class="booth-detail" id="boothDetail">
+      <div class="empty-state">
+        <div class="icon">🗺</div>
+        <p>배치도에서 부스를<br>클릭하면 여기에<br>정보가 표시돼요</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let booths = [];
+let selectedBooth = null;
+let currentDayFilter = 'all';
+let scale = 1;
+let offsetX = 0, offsetY = 0;
+let isDragging = false;
+let lastX, lastY;
+
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+
+// Map layout config
+const MAP_W = 800;
+const MAP_H = 600;
+const BOOTH_W = 70;
+const BOOTH_H = 50;
+
+// Define rows/zones for the example layout
+// Replace with your actual booth positions when you have the real map
+const layoutConfig = {
+  zones: [
+    { label: 'A열', x: 60, y: 80, cols: 6, rowCount: 1, prefix: 'A' },
+    { label: 'B열', x: 60, y: 200, cols: 6, rowCount: 1, prefix: 'B' },
+    { label: 'C열', x: 60, y: 320, cols: 6, rowCount: 1, prefix: 'C' },
+    { label: 'D열', x: 60, y: 440, cols: 6, rowCount: 1, prefix: 'D' },
+  ]
+};
+
+function resizeCanvas() {
+  const area = canvas.parentElement;
+  canvas.width = area.clientWidth;
+  canvas.height = area.clientHeight;
+  drawMap();
+}
+
+function getBoothRect(b) {
+  return {
+    x: b.mapX * scale + offsetX,
+    y: b.mapY * scale + offsetY,
+    w: BOOTH_W * scale,
+    h: BOOTH_H * scale
+  };
+}
+
+function genereTagColor(g) {
+  const map = {'BL':'#7c3aed','GL':'#db2777','오리지널':'#0891b2','팬아트':'#d97706','판타지':'#059669','현대물':'#dc2626','일반':'#475569'};
+  return map[g] || '#475569';
+}
+
+function drawMap() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = '#0d0d0f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grid lines (subtle)
+  ctx.strokeStyle = '#1a1a22';
+  ctx.lineWidth = 1;
+  const gs = 40 * scale;
+  for (let x = offsetX % gs; x < canvas.width; x += gs) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+  for (let y = offsetY % gs; y < canvas.height; y += gs) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+
+  // Zone labels
+  layoutConfig.zones.forEach(zone => {
+    ctx.fillStyle = '#2a2a35';
+    ctx.font = `${Math.max(10, 11*scale)}px DM Mono, monospace`;
+    ctx.fillText(zone.label, zone.x*scale+offsetX - 40, zone.y*scale+offsetY + 20);
+  });
+
+  // Booths
+  const filtered = booths.filter(b => currentDayFilter === 'all' || b.days.includes(currentDayFilter));
+
+  booths.forEach(b => {
+    const isFiltered = currentDayFilter !== 'all' && !b.days.includes(currentDayFilter);
+    const isSelected = selectedBooth && selectedBooth.id === b.id;
+    const r = getBoothRect(b);
+
+    // Booth background
+    if (isFiltered) {
+      ctx.fillStyle = '#111115';
+      ctx.strokeStyle = '#1e1e24';
+    } else if (isSelected) {
+      ctx.fillStyle = '#22220a';
+      ctx.strokeStyle = '#e8ff47';
+    } else {
+      ctx.fillStyle = '#16161a';
+      ctx.strokeStyle = '#2a2a35';
+    }
+
+    ctx.lineWidth = isSelected ? 2 : 1;
+    roundRect(ctx, r.x, r.y, r.w, r.h, 6*scale);
+    ctx.fill(); ctx.stroke();
+
+    if (isFiltered) return;
+
+    // Accent line top
+    const genreColor = b.tags?.length ? genereTagColor(b.tags[0]) : '#333';
+    ctx.fillStyle = isSelected ? '#e8ff47' : genreColor;
+    ctx.fillRect(r.x + (isSelected?2:1), r.y + (isSelected?2:1), r.w - (isSelected?4:2), 3*scale);
+
+    // Booth number
+    ctx.fillStyle = isSelected ? '#e8ff47' : '#7a7a90';
+    ctx.font = `${Math.max(8, 9*scale)}px DM Mono, monospace`;
+    ctx.fillText(b.number, r.x + 6*scale, r.y + 14*scale);
+
+    // Booth name
+    if (scale > 0.5) {
+      ctx.fillStyle = isSelected ? '#e8e8f0' : '#c0c0d0';
+      ctx.font = `bold ${Math.max(9, 11*scale)}px Noto Sans KR, sans-serif`;
+      const maxW = r.w - 12*scale;
+      let name = b.name;
+      ctx.font = `bold ${Math.max(9, 10*scale)}px Noto Sans KR, sans-serif`;
+      while (ctx.measureText(name).width > maxW && name.length > 1) name = name.slice(0,-1);
+      if (name !== b.name) name += '…';
+      ctx.fillText(name, r.x + 6*scale, r.y + 28*scale);
+    }
+
+    // Day badges
+    if (scale > 0.7 && r.h > 30) {
+      const badgeY = r.y + r.h - 10*scale;
+      let bx = r.x + 5*scale;
+      if (b.days.includes('1일차')) {
+        ctx.fillStyle = 'rgba(232,255,71,0.2)';
+        roundRect(ctx, bx, badgeY - 8*scale, 22*scale, 10*scale, 2*scale);
+        ctx.fill();
+        ctx.fillStyle = '#e8ff47';
+        ctx.font = `${Math.max(6, 7*scale)}px Noto Sans KR, sans-serif`;
+        ctx.fillText('1일', bx + 4*scale, badgeY);
+        bx += 25*scale;
+      }
+      if (b.days.includes('2일차')) {
+        ctx.fillStyle = 'rgba(255,107,157,0.2)';
+        roundRect(ctx, bx, badgeY - 8*scale, 22*scale, 10*scale, 2*scale);
+        ctx.fill();
+        ctx.fillStyle = '#ff6b9d';
+        ctx.font = `${Math.max(6, 7*scale)}px Noto Sans KR, sans-serif`;
+        ctx.fillText('2일', bx + 4*scale, badgeY);
+      }
+    }
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function hitTest(mx, my) {
+  return booths.find(b => {
+    const r = getBoothRect(b);
+    return mx >= r.x && mx <= r.x+r.w && my >= r.y && my <= r.y+r.h;
+  });
+}
+
+function showBoothDetail(b) {
+  selectedBooth = b;
+  document.getElementById('sidebarTitle').textContent = b.name;
+  const goods = b.goods || [];
+  document.getElementById('boothDetail').innerHTML = `
+    <div class="detail-number"># ${b.number}</div>
+    <div class="detail-name">${b.name}</div>
+    <div class="day-badges">
+      ${b.days.includes('1일차')?'<span class="day-badge day1">1일차</span>':''}
+      ${b.days.includes('2일차')?'<span class="day-badge day2">2일차</span>':''}
+    </div>
+    <div class="detail-desc">${b.description||''}</div>
+    <div class="genre-tags">${b.tags?.map(t=>`<span class="tag-chip">${t}</span>`).join('')}</div>
+    ${goods.length ? `
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">굿즈 ${goods.length}종</div>
+      <div class="goods-list">
+        ${goods.map(g=>`<div class="goods-item"><span>${g.name}</span><span class="goods-price">${g.price.toLocaleString()}원</span></div>`).join('')}
+      </div>` : ''}
+    <a class="detail-link" href="booth.html?id=${b.id}">상세 페이지 →</a>
+  `;
+  drawMap();
+}
+
+// Events
+canvas.addEventListener('mousedown', e => {
+  isDragging = false;
+  lastX = e.clientX; lastY = e.clientY;
+  canvas.addEventListener('mousemove', onDrag);
+  canvas.addEventListener('mouseup', onUp);
+});
+
+function onDrag(e) {
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) isDragging = true;
+  if (isDragging) { offsetX += dx; offsetY += dy; lastX = e.clientX; lastY = e.clientY; drawMap(); }
+}
+function onUp(e) {
+  canvas.removeEventListener('mousemove', onDrag);
+  canvas.removeEventListener('mouseup', onUp);
+  if (!isDragging) {
+    const rect = canvas.getBoundingClientRect();
+    const b = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    if (b) showBoothDetail(b);
+  }
+}
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  const newScale = Math.min(3, Math.max(0.3, scale * delta));
+  offsetX = mx - (mx - offsetX) * (newScale / scale);
+  offsetY = my - (my - offsetY) * (newScale / scale);
+  scale = newScale;
+  drawMap();
+}, { passive: false });
+
+// Day filter
+document.querySelectorAll('.map-filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    currentDayFilter = btn.dataset.filter;
+    document.querySelectorAll('.map-filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    drawMap();
+  };
+});
+
+async function init() {
+  const res = await fetch('data/booths.json');
+  booths = await res.json();
+
+  // Auto-position booths that don't have map coords based on booth number
+  booths.forEach(b => {
+    if (b.mapX === undefined || b.mapY === undefined) {
+      const section = b.number.charCodeAt(0) - 65;
+      const num = parseInt(b.number.split('-')[1]) - 1;
+      b.mapX = 60 + num * 90;
+      b.mapY = 80 + section * 120;
+    }
+  });
+
+  // Center the map
+  offsetX = (canvas.width - MAP_W * scale) / 2;
+  offsetY = (canvas.height - MAP_H * scale) / 2;
+  drawMap();
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+init();
+</script>
+</body>
+</html>

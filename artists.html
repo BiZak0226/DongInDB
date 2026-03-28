@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>참여자 — CW331 부산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f; --surface: #16161a; --surface2: #1e1e24;
+    --border: #2a2a35; --accent: #e8ff47; --accent2: #ff6b9d;
+    --text: #e8e8f0; --text-muted: #7a7a90; --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', sans-serif; }
+  header {
+    border-bottom: 1px solid var(--border); padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; position: sticky; top: 0;
+    background: rgba(13,13,15,0.92); backdrop-filter: blur(12px); z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px; color: var(--accent); text-decoration: none; }
+  .logo span { color: var(--text-muted); font-size: 13px; font-family: 'Noto Sans KR',sans-serif; font-weight:300; letter-spacing:0; margin-left:8px; }
+  nav { display: flex; gap: 4px; }
+  nav a { color: var(--text-muted); text-decoration: none; font-size: 13px; padding: 6px 14px; border-radius: 6px; transition: all 0.15s; }
+  nav a:hover, nav a.active { background: var(--surface2); color: var(--text); }
+  nav a.active { color: var(--accent); }
+
+  .hero { padding: 48px 24px 32px; max-width: 1100px; margin: 0 auto; }
+  .hero-label { font-family: 'DM Mono',monospace; font-size:11px; letter-spacing:3px; color: var(--accent); text-transform:uppercase; margin-bottom:12px; }
+  .hero h1 { font-family: 'Bebas Neue',sans-serif; font-size: clamp(36px,5vw,60px); letter-spacing:3px; }
+  .hero h1 em { color: var(--accent); font-style:normal; }
+  .hero-sub { color: var(--text-muted); font-size:14px; margin-top:8px; }
+
+  .controls { max-width: 1100px; margin: 0 auto; padding: 0 24px 24px; display:flex; gap:12px; flex-wrap:wrap; }
+  .search-wrap { flex:1; min-width:200px; position:relative; }
+  .search-wrap input {
+    width:100%; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:10px 16px 10px 40px;
+    color:var(--text); font-family:'Noto Sans KR',sans-serif; font-size:14px; outline:none; transition:border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color:var(--accent); }
+  .search-wrap input::placeholder { color:var(--text-muted); }
+  .search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted); }
+  .filter-group { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter-btn { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:8px 16px; color:var(--text-muted); font-family:'Noto Sans KR',sans-serif; font-size:12px; cursor:pointer; transition:all 0.15s; }
+  .filter-btn:hover { border-color:var(--accent); color:var(--text); }
+  .filter-btn.active { background:var(--accent); border-color:var(--accent); color:#000; font-weight:700; }
+  .stats { font-family:'DM Mono',monospace; font-size:12px; color:var(--text-muted); padding:0 24px; max-width:1100px; margin:0 auto 20px; }
+  .stats strong { color:var(--accent); }
+
+  .grid { max-width:1100px; margin:0 auto; padding:0 24px 60px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .artist-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; cursor:pointer; text-decoration:none; color:inherit; display:block;
+    transition:all 0.2s; position:relative; overflow:hidden;
+  }
+  .artist-card::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; background:var(--accent2); transform:scaleX(0); transition:transform 0.2s; }
+  .artist-card:hover { border-color:var(--accent2); transform:translateY(-2px); box-shadow:0 8px 32px rgba(255,107,157,0.08); }
+  .artist-card:hover::before { transform:scaleX(1); }
+  .artist-top { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .avatar { width:48px;height:48px; background:var(--surface2); border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:22px; border:1px solid var(--border); flex-shrink:0; }
+  .artist-name { font-size:16px; font-weight:700; margin-bottom:2px; }
+  .artist-id { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted); }
+  .bio { font-size:12px; color:var(--text-muted); line-height:1.7; margin-bottom:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .genre-tags { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:14px; }
+  .genre-tag { font-size:10px; font-weight:500; padding:3px 9px; border-radius:4px; }
+  .tag-chip { font-size:10px; padding:3px 9px; border-radius:4px; background:rgba(96,165,250,0.12); border:1px solid rgba(96,165,250,0.2); color:#93c5fd; }
+  .g-BL { background:rgba(124,58,237,0.2);color:#a78bfa; }
+  .g-GL { background:rgba(219,39,119,0.2);color:#f472b6; }
+  .g-오리지널 { background:rgba(8,145,178,0.2);color:#38bdf8; }
+  .g-팬아트 { background:rgba(217,119,6,0.2);color:#fbbf24; }
+  .g-판타지 { background:rgba(5,150,105,0.2);color:#34d399; }
+  .g-현대물 { background:rgba(220,38,38,0.2);color:#f87171; }
+  .g-일반 { background:rgba(100,116,139,0.2);color:#94a3b8; }
+  .link-chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .link-chip { font-size:10px; padding:3px 9px; border-radius:4px; background:var(--surface2); border:1px solid var(--border); color:var(--text-muted); }
+  .card-footer { margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:11px; color:var(--text-muted); }
+  .no-results { text-align:center; padding:80px 20px; color:var(--text-muted); grid-column:1/-1; }
+  footer { border-top:1px solid var(--border); padding:20px 24px; text-align:center; font-size:12px; color:var(--text-muted); font-family:'DM Mono',monospace; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">CW331 <span>BUSAN</span></a>
+    <nav><!-- nav.js 자동 삽입 --></nav>
+</header>
+
+<div class="hero">
+  <p class="hero-label">코믹월드 331회 부산</p>
+  <h1>참여자 <em>목록</em></h1>
+  <p class="hero-sub">행사에 참여하는 작가님들의 정보를 확인하세요</p>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="닉네임, 장르 검색…">
+  </div>
+  <div class="filter-group" id="genreFilters"></div>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="grid" id="artistGrid"></div>
+
+
+
+<script>
+let allArtists = [];
+let currentGenre = 'all';
+let searchQuery = '';
+
+const linkLabel = { twitter:'🐦 Twitter', pixiv:'🎨 pixiv', instagram:'📷 Instagram', youtube:'▶ YouTube', bluesky:'☁ Bluesky' };
+
+async function init() {
+  const res = await fetch('data/artists.json');
+  allArtists = await res.json();
+  buildGenreFilters();
+  render();
+}
+
+function buildGenreFilters() {
+  const tags = [...new Set(allArtists.flatMap(a => a.tags || a.genres || []))].sort();
+  const container = document.getElementById('genreFilters');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'filter-btn active'; allBtn.textContent = '전체';
+  allBtn.onclick = () => { currentGenre='all'; document.querySelectorAll('[data-genre]').forEach(b=>b.classList.remove('active')); allBtn.classList.add('active'); render(); };
+  container.appendChild(allBtn);
+  tags.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className='filter-btn'; btn.dataset.genre=t; btn.textContent=t;
+    btn.onclick=()=>{ currentGenre=currentGenre===t?'all':t; document.querySelectorAll('[data-genre]').forEach(b=>b.classList.remove('active')); allBtn.classList.toggle('active',currentGenre==='all'); if(currentGenre!=='all')btn.classList.add('active'); render(); };
+    container.appendChild(btn);
+  });
+}
+
+function render() {
+  let artists = allArtists;
+  if (currentGenre !== 'all') artists = artists.filter(a => (a.tags||a.genres||[]).includes(currentGenre));
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    artists = artists.filter(a =>
+      a.nickname.toLowerCase().includes(q) ||
+      a.id.toLowerCase().includes(q) ||
+      (a.tags||a.genres||[]).some(t => t.toLowerCase().includes(q))
+    );
+  }
+  document.getElementById('stats').innerHTML = `<strong>${artists.length}</strong>명`;
+  const grid = document.getElementById('artistGrid');
+  if (!artists.length) { grid.innerHTML=`<div class="no-results">🔍 검색 결과가 없어요</div>`; return; }
+  grid.innerHTML = artists.map(a => `
+    <a class="artist-card" href="artist.html?id=${a.id}">
+      <div class="artist-top">
+        <div class="avatar">🎨</div>
+        <div>
+          <div class="artist-name">${a.nickname}</div>
+          <div class="artist-id">@${a.id}</div>
+        </div>
+      </div>
+      ${a.bio?`<div class="bio">${a.bio}</div>`:''}
+      <div class="genre-tags">${(a.tags||a.genres||[]).map(t=>`<span class="tag-chip">${t}</span>`).join('')}</div>
+      <div class="link-chips">${Object.keys(a.links||{}).map(k=>`<span class="link-chip">${linkLabel[k]||k}</span>`).join('')}</div>
+      <div class="card-footer">참여 행사 ${a.events?.length||0}건</div>
+    </a>
+  `).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input', e => { searchQuery=e.target.value; render(); });
+init();
+</script>
+</body>
+</html>
